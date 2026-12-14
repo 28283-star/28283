@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Color Outfit — ค้นพบสีที่ใช่ สไตล์ที่ปัง</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (หรูหราสำหรับชื่อเว็บ) & Prompt (ภาษาไทยอ่านง่าย) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            brand: {
+              cream: '#FAF8F5',
+              sand: '#F2ECE4',
+              teal: '#3B5C64',
+              terracotta: '#C87D55',
+              gold: '#D9A760',
+              sage: '#89A894',
+              navy: '#2B3F4E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #FAF8F5;
+      color: #2B3F4E;
+    }
+    .font-brand {
+      font-family: 'Playfair Display', serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2ECE4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8BCAE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9E8F7E;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-brand-cream text-brand-navy antialiased overflow-x-hidden">
+
+  <!-- Toast Notification Container (แทนการใช้ alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[90vw] sm:w-auto pointer-events-none"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <button onclick="toggleSidebar()" class="p-2.5 rounded-xl bg-stone-100 text-brand-teal hover:bg-stone-200 transition" aria-label="เปิดเมนู">
+      <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+    <div onclick="switchTab('home')" class="cursor-pointer text-center">
+      <span class="font-brand text-xl font-bold tracking-tight text-brand-teal">Personal Color Outfit</span>
+    </div>
+    <button onclick="switchTab('quiz')" class="px-3 py-1.5 rounded-xl bg-brand-teal text-white text-xs font-medium shadow-sm">
+      ทำแบบทดสอบ
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay on Mobile -->
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+  <div class="flex min-h-screen">
+    <!-- ====================================================================== -->
+    <!-- LEFT SIDEBAR MENU (แถบเมนูด้านซ้ายมือ) -->
+    <!-- ====================================================================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-stone-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none">
+      <!-- Brand Header in Sidebar -->
+      <div class="p-5 border-b border-stone-100 flex items-center justify-between">
+        <div onclick="switchTab('home')" class="cursor-pointer flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-terracotta via-brand-gold to-brand-teal p-0.5 shadow-sm shrink-0">
+            <div class="w-full h-full bg-brand-cream rounded-full flex items-center justify-center">
+              <i class="fa-solid fa-palette text-brand-teal text-base"></i>
+            </div>
+          </div>
+          <div>
+            <h1 class="font-brand text-lg font-bold leading-tight text-brand-teal">Personal Color</h1>
+            <p class="text-[11px] text-stone-500 tracking-wider uppercase">Outfit & Style Studio</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 text-stone-400 hover:text-stone-700 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Current Tone Status Pill -->
+      <div class="px-4 pt-3 pb-2">
+        <div id="sidebar-tone-status" class="rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-xs flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p id="sidebar-user-label" class="text-stone-500 text-[10px] truncate">โทนสีของคุณตอนนี้</p>
+            <p id="sidebar-tone-label" class="font-semibold text-amber-800 truncate">ยังไม่ได้ทำแบบทดสอบ</p>
+          </div>
+          <button onclick="switchTab('quiz')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-medium hover:bg-amber-600 transition shrink-0 text-[11px]">
+            เช็กเลย
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-house w-5 text-center"></i>
+          <span>หน้าแรก</span>
+        </button>
+
+        <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+          <span>แบบทดสอบค้นหาโทนสี</span>
+        </button>
+
+        <button onclick="switchTab('ai')" data-tab="ai" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-robot w-5 text-center"></i>
+            <span>AI วิเคราะห์โทน & จัดชุด</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-700 font-semibold">AI</span>
+        </button>
+
+        <button onclick="switchTab('makeup')" data-tab="makeup" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-face-smile-beam w-5 text-center"></i>
+          <span>สไตล์แต่งหน้าแยกโทน</span>
+        </button>
+
+        <button onclick="switchTab('travel')" data-tab="travel" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-plane-departure w-5 text-center"></i>
+          <span>ที่เที่ยว & ชุดตามอากาศ</span>
+        </button>
+
+        <button onclick="switchTab('maps')" data-tab="maps" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-map-location-dot w-5 text-center"></i>
+          <span>ร้านเสื้อผ้าใกล้ฉัน (Maps)</span>
+        </button>
+
+        <button onclick="switchTab('palette')" data-tab="palette" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-swatchbook w-5 text-center"></i>
+          <span>คลังพาเลตต์สี 4 ฤดู</span>
+        </button>
+
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-database w-5 text-center"></i>
+            <span>ข้อมูลผู้ทำ & ประวัติ</span>
+          </span>
+          <span id="sidebar-history-count" class="text-[10px] px-1.5 py-0.5 rounded-md bg-stone-200/80 text-stone-700 font-semibold">0</span>
+        </button>
+
+        <!-- กล่องความคิดเห็นฝังในแถบเมนูด้านซ้าย -->
+        <div class="pt-4 mt-4 border-t border-stone-200 px-1">
+          <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold text-brand-teal flex items-center gap-1.5">
+                <i class="fa-solid fa-comment-dots text-brand-terracotta"></i>
+                กล่องความคิดเห็น
+              </h3>
+              <button onclick="openCommentsModal()" class="text-[11px] text-brand-teal underline hover:text-brand-terracotta">
+                ดูทั้งหมด (<span id="comment-count-badge">2</span>)
+              </button>
+            </div>
+            <!-- Star Rating -->
+            <div id="star-rating" class="flex items-center gap-1 mb-2 text-amber-400 text-sm">
+              <button type="button" onclick="setRating(1)" class="star-btn p-0.5 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setRating(2)" class="star-btn p-0.5 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setRating(3)" class="star-btn p-0.5 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setRating(4)" class="star-btn p-0.5 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+              <button type="button" onclick="setRating(5)" class="star-btn p-0.5 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+            </div>
+            <input id="comment-name" type="text" placeholder="ชื่อเล่นของคุณ..." class="w-full mb-2 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-teal/30">
+            <textarea id="comment-text" rows="2" placeholder="บอกความประทับใจ หรือฟีเจอร์ที่อยากให้เพิ่ม..." class="w-full mb-2 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-teal/30 resize-none"></textarea>
+            <button onclick="submitComment()" class="w-full py-1.5 rounded-lg bg-brand-teal text-white text-xs font-medium hover:bg-brand-navy transition shadow-sm">
+              ส่งความคิดเห็น
+            </button>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ====================================================================== -->
+    <!-- MAIN CONTENT AREA -->
+    <!-- ====================================================================== -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 max-w-6xl mx-auto w-full">
+
+      <!-- ==================================================================== -->
+      <!-- TAB 1: HOME (หน้าแรก: ปกเว็บ + ชื่อ + คำนำ + นิยาม + ปุ่มเริ่ม + เมนูลัด) -->
+      <!-- ==================================================================== -->
+      <section id="tab-home" class="tab-section fade-in space-y-8">
+        <!-- Cover Banner -->
+        <div class="relative rounded-3xl overflow-hidden bg-[#EFECE6] border border-stone-200/80 shadow-md">
+          <!-- รูปปกเว็บ (รองรับไฟล์จริง Gemini_Generated_Image_qzb4eaqzb4eaqzb4.jpg พร้อม SVG Fallback สไตล์โลโก้ของคุณ) -->
+          <div class="relative w-full h-56 sm:h-72 md:h-80 flex items-center justify-center overflow-hidden bg-[#F3EFE8]">
+            <img id="cover-image" src="Gemini_Generated_Image_qzb4eaqzb4eaqzb4.jpg" alt="Personal Color Outfit Cover"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; document.getElementById('cover-fallback').classList.remove('hidden');">
+
+            <!-- Fallback Design สไตล์จานเซรามิก PERSONOL เมื่อเปิดในโหมด Preview -->
+            <div id="cover-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F7F4EE] via-[#EFEAE0] to-[#E6DFD3]">
+              <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#F8F6F1] shadow-[0_12px_35px_rgba(43,63,78,0.12)] border-4 border-white/80 flex flex-col items-center justify-center p-4">
+                <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 mb-1">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#C87D55" stroke-width="5" stroke-dasharray="78 250" stroke-linecap="round"/>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#D9A760" stroke-width="5" stroke-dasharray="78 250" stroke-dashoffset="-82" stroke-linecap="round"/>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#89A894" stroke-width="5" stroke-dasharray="78 250" stroke-dashoffset="-164" stroke-linecap="round"/>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#3B5C64" stroke-width="5" stroke-dasharray="78 250" stroke-dashoffset="-246" stroke-linecap="round"/>
+                  <path d="M60 36 L65 55 L84 60 L65 65 L60 84 L55 65 L36 60 L55 55 Z" fill="#C87D55" opacity="0.85"/>
+                </svg>
+                <span class="font-brand text-base sm:text-lg font-bold tracking-widest text-brand-teal">PERSONOL</span>
+                <span class="text-[8px] sm:text-[9px] text-stone-500 tracking-wider">Your Unique Digital Identity</span>
+              </div>
+            </div>
+
+            <!-- ปุ่มเลือกรูปปกจากเครื่องเพื่อลองแสดงในหน้า Preview -->
+            <label for="cover-upload-input" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-brand-navy text-xs font-medium shadow-md cursor-pointer backdrop-blur-sm transition flex items-center gap-1.5 border border-stone-200">
+              <i class="fa-solid fa-image text-brand-terracotta"></i>
+              <span>เปลี่ยน / เลือกรูปปก</span>
+            </label>
+            <input id="cover-upload-input" type="file" accept="image/*" class="hidden" onchange="previewCoverImage(event)">
+          </div>
+
+          <!-- Hero Title, Intro & CTA -->
+          <div class="p-6 sm:p-10 text-center bg-white">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-brand-sand text-brand-terracotta text-xs font-semibold tracking-wide mb-3">
+              ✨ PERSONAL COLOR & STYLE DISCOVERY
+            </span>
+            <h1 class="font-brand text-3xl sm:text-5xl font-extrabold text-brand-teal tracking-tight mb-4">
+              Personal Color Outfit
+            </h1>
+            <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-6">
+              <strong>คำนำ:</strong> เคยสงสัยไหมว่าทำไมเสื้อผ้าบางสีใส่แล้วหน้าดูผ่อง มีออร่า แต่บางสีใส่แล้วกลับดูหมอง?
+              เว็บไซต์นี้จะพาคุณไปค้นพบ <strong>“โทนสีประจำตัว”</strong> พร้อมแนะนำการแต่งตัว สไตล์แต่งหน้า ชุดเที่ยวตามสภาพอากาศ และร้านเสื้อผ้าที่ใช่สำหรับคุณโดยเฉพาะ
+            </p>
+
+            <!-- ปุ่มหลัก เริ่มทำแบบทดสอบ -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button onclick="switchTab('quiz')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-teal to-brand-navy text-white font-semibold text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition flex items-center justify-center gap-2.5">
+                <i class="fa-solid fa-wand-magic-sparkles text-brand-gold"></i>
+                <span>เริ่มทำแบบทดสอบค้นหาโทนสี</span>
+                <i class="fa-solid fa-arrow-right text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions: เลือกใช้งานง่ายๆ ในคลิกเดียว -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-brand-navy flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-brand-terracotta inline-block"></span>
+              เลือกใช้งานง่ายๆ ในคลิกเดียว
+            </h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            <button onclick="switchTab('quiz')" class="group bg-white p-4 rounded-2xl border border-stone-200 hover:border-brand-teal hover:shadow-md transition text-left flex flex-col justify-between">
+              <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-palette"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-brand-navy">1. เช็กโทนสีผิว</p>
+                <p class="text-xs text-stone-500 mt-0.5">ทำแบบทดสอบ 6 ข้อ</p>
+              </div>
+            </button>
+
+            <button onclick="switchTab('makeup')" class="group bg-white p-4 rounded-2xl border border-stone-200 hover:border-pink-400 hover:shadow-md transition text-left flex flex-col justify-between">
+              <div class="w-11 h-11 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-face-smile-beam"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-brand-navy">2. สไตล์แต่งหน้า</p>
+                <p class="text-xs text-stone-500 mt-0.5">แยกครบ 4 โทนสี</p>
+              </div>
+            </button>
+
+            <button onclick="switchTab('travel')" class="group bg-white p-4 rounded-2xl border border-stone-200 hover:border-sky-400 hover:shadow-md transition text-left flex flex-col justify-between">
+              <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-plane-departure"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-brand-navy">3. ชุดเที่ยวตามอากาศ</p>
+                <p class="text-xs text-stone-500 mt-0.5">ในไทย & ต่างประเทศ</p>
+              </div>
+            </button>
+
+            <button onclick="switchTab('ai')" class="group bg-white p-4 rounded-2xl border border-stone-200 hover:border-purple-400 hover:shadow-md transition text-left flex flex-col justify-between">
+              <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-brand-navy">4. AI ช่วยจัดชุด</p>
+                <p class="text-xs text-stone-500 mt-0.5">แมตช์ลุคตามโอกาส</p>
+              </div>
+            </button>
+
+            <button onclick="switchTab('maps')" class="col-span-2 sm:col-span-1 group bg-white p-4 rounded-2xl border border-stone-200 hover:border-emerald-400 hover:shadow-md transition text-left flex flex-col justify-between">
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-map-location-dot"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-brand-navy">5. หาร้านใกล้ฉัน</p>
+                <p class="text-xs text-stone-500 mt-0.5">ค้นหาผ่าน Google Maps</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- นิยามของ Personal Color -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-sm">
+          <h2 class="text-lg sm:text-xl font-bold text-brand-teal mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-brand-terracotta"></i>
+            นิยามของ Personal Color คืออะไร?
+          </h2>
+          <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-5">
+            <strong>Personal Color (สีประจำตัว)</strong> คือทฤษฎีการวิเคราะห์โทนสีที่เข้ากับสีผิวธรรมชาติ (Undertone), สีผม และสีดวงตาของแต่ละบุคคลอย่างกลมกลืนที่สุด โดยแบ่งออกเป็น 4 ฤดูกาลหลัก ได้แก่ <strong>Spring (ใบไม้ผลิ)</strong>, <strong>Summer (ฤดูร้อน)</strong>, <strong>Autumn (ใบไม้ร่วง)</strong> และ <strong>Winter (ฤดูหนาว)</strong> การเลือกเสื้อผ้าและเมคอัพให้ตรงกับ Personal Color จะช่วยขับผิวให้ดูสว่างสดใส ลดความหมองคล้ำ และเสริมบุคลิกภาพให้โดดเด่นอย่างเป็นธรรมชาติ
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-100">
+              <span class="text-xs font-bold text-orange-600">🌸 SPRING (Warm)</span>
+              <p class="text-xs text-stone-600 mt-1">สดใส อบอุ่น อ่อนเยาว์ เหมาะกับสีพีช คอรัล เหลืองครีม เขียวมิ้นต์อุ่น</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+              <span class="text-xs font-bold text-sky-600">🌊 SUMMER (Cool)</span>
+              <p class="text-xs text-stone-600 mt-1">ละมุน นุ่มนวล สบายตา เหมาะกับสีพาสเทล ฟ้าหม่น ลาเวนเดอร์ ชมพูกุหลาบ</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/70">
+              <span class="text-xs font-bold text-amber-800">🍂 AUTUMN (Warm)</span>
+              <p class="text-xs text-stone-600 mt-1">สุขุม มีเสน่ห์ อบอุ่นลึกซึ้ง เหมาะกับเอิร์ธโทน น้ำตาลคาราเมล เขียวมะกอก ส้มอิฐ</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <span class="text-xs font-bold text-indigo-700">❄️ WINTER (Cool)</span>
+              <p class="text-xs text-stone-600 mt-1">คมชัด โดดเด่น ทันสมัย เหมาะกับสีขาว-ดำ กรมท่า แดงเชอร์รี น้ำเงินรอยัล</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================== -->
+      <!-- TAB 2: PERSONAL COLOR QUIZ (แบบทดสอบ + ผลลัพธ์ + Shopee/TikTok/Pin/แบรนด์จัดเซ็ต) -->
+      <!-- ==================================================================== -->
+      <section id="tab-quiz" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-stone-100">
+            <div>
+              <span class="text-xs font-semibold text-brand-terracotta uppercase tracking-wider">Personal Color Assessment</span>
+              <h2 class="font-brand text-2xl sm:text-3xl font-bold text-brand-teal mt-1">แบบทดสอบค้นหาโทนสีที่ใช่สำหรับคุณ</h2>
+              <p class="text-stone-500 text-sm mt-1">ลองสังเกตตัวเองในแสงธรรมชาติ แล้วเลือกคำตอบที่ตรงกับคุณมากที่สุด 6 ข้อนี้เลย!</p>
+            </div>
+            <button onclick="resetQuiz()" class="self-start px-4 py-2 rounded-xl bg-stone-100 text-stone-600 text-xs font-medium hover:bg-stone-200 transition">
+              <i class="fa-solid fa-rotate-right mr-1"></i> เริ่มทำใหม่
+            </button>
+          </div>
+
+          <!-- Quiz Form -->
+          <form id="quiz-form" onsubmit="submitQuiz(event)" class="space-y-6">
+            <!-- ข้อมูลผู้ทำแบบทดสอบ: ชื่อ & อายุ (เพื่อวิเคราะห์ Generation) -->
+            <div class="p-5 rounded-2xl bg-gradient-to-r from-brand-sand/80 to-amber-50/70 border border-brand-gold/40">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <p class="font-bold text-brand-teal text-sm sm:text-base flex items-center gap-2">
+                  <i class="fa-solid fa-user-tag text-brand-terracotta"></i>
+                  ข้อมูลผู้ทำแบบทดสอบ (เพื่อบันทึกผลและแนะนำชุดตามช่วงวัย / Gen)
+                </p>
+                <span id="quiz-gen-preview" class="text-xs px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-600 font-medium">
+                  ระบุอายุเพื่อดู Gen ของคุณ
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="quiz-user-name" class="block text-xs font-semibold text-brand-navy mb-1">ชื่อ / ชื่อเล่น <span class="text-rose-500">*</span></label>
+                  <input id="quiz-user-name" name="userName" type="text" required placeholder="เช่น น้องมายด์, คุณแพรว, ต้น..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal/40">
+                </div>
+                <div>
+                  <label for="quiz-user-age" class="block text-xs font-semibold text-brand-navy mb-1">อายุ (ปี) <span class="text-rose-500">*</span></label>
+                  <input id="quiz-user-age" name="userAge" type="number" min="5" max="100" required oninput="updateQuizGenPreview(this.value)" placeholder="เช่น 19, 28, 42..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal/40">
+                </div>
+              </div>
+            </div>
+
+            <!-- Q1 -->
+            <div class="p-5 rounded-2xl bg-stone-50/80 border border-stone-200/70">
+              <p class="font-semibold text-brand-navy mb-3">1. ลองพลิกข้อมือดูใต้แสงแดดอ่อนๆ เส้นเลือดของคุณออกโทนสีไหนชัดที่สุด?</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="q1" value="warm" class="peer hidden" required>
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-terracotta peer-checked:bg-orange-50/50 transition text-sm">
+                    <span class="font-semibold block text-emerald-700">💚 สีเขียว หรือเขียวมะกอก</span>
+                    <span class="text-xs text-stone-500">ผิวมีอันเดอร์โทนเหลืองอบอุ่น</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q1" value="cool" class="peer hidden">
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-teal peer-checked:bg-sky-50/50 transition text-sm">
+                    <span class="font-semibold block text-indigo-700">💜 สีม่วง หรือสีน้ำเงิน</span>
+                    <span class="text-xs text-stone-500">ผิวมีอันเดอร์โทนชมพูเย็น</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q1" value="neutral" class="peer hidden">
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-gold peer-checked:bg-amber-50/50 transition text-sm">
+                    <span class="font-semibold block text-teal-700">🩵 ผสมกันทั้งเขียวและน้ำเงิน</span>
+                    <span class="text-xs text-stone-500">ดูไม่ค่อยออก / โทนกลางๆ</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="p-5 rounded-2xl bg-stone-50/80 border border-stone-200/70">
+              <p class="font-semibold text-brand-navy mb-3">2. เวลาใส่เครื่องประดับ (ต่างหู สร้อยคอ แหวน) แบบไหนที่ทำให้ผิวดูมีออร่ากว่า?</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="q2" value="warm" class="peer hidden" required>
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-terracotta peer-checked:bg-orange-50/50 transition text-sm">
+                    <span class="font-semibold block text-amber-600">✨ สีทอง (Gold) หรือโรสโกลด์</span>
+                    <span class="text-xs text-stone-500">ใส่แล้วผิวดูโกลว์ หรูหรา อบอุ่น</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q2" value="cool" class="peer hidden">
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-teal peer-checked:bg-sky-50/50 transition text-sm">
+                    <span class="font-semibold block text-slate-600">💎 สีเงิน (Silver) หรือทองคำขาว</span>
+                    <span class="text-xs text-stone-500">ใส่แล้วหน้าดูไบรท์ ผ่อง สะอาดตา</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="p-5 rounded-2xl bg-stone-50/80 border border-stone-200/70">
+              <p class="font-semibold text-brand-navy mb-3">3. ลองนึกถึงเสื้อสีขาวที่ใส่แล้วรอดสุดๆ คุณเหมาะกับสีขาวเฉดไหน?</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="q3" value="warm" class="peer hidden" required>
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-terracotta peer-checked:bg-orange-50/50 transition text-sm">
+                    <span class="font-semibold block text-stone-800">🥛 ขาวครีม / สีงาช้าง (Ivory / Off-White)</span>
+                    <span class="text-xs text-stone-500">ใส่สีขาวจั๊วะแล้วดูโดดเกินไป สีครีมจะละมุนกว่า</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q3" value="cool" class="peer hidden">
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-teal peer-checked:bg-sky-50/50 transition text-sm">
+                    <span class="font-semibold block text-stone-800">❄️ ขาวโอโม่ / ขาวบริสุทธิ์ (Pure White)</span>
+                    <span class="text-xs text-stone-500">ใส่สีขาวสว่างแล้วหน้าพุ่ง ใส่สีครีมแล้วดูเหลือง</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="p-5 rounded-2xl bg-stone-50/80 border border-stone-200/70">
+              <p class="font-semibold text-brand-navy mb-3">4. สีผมธรรมชาติและสีดวงตาของคุณให้ความรู้สึกแบบไหน?</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="q4" value="light" class="peer hidden" required>
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-gold peer-checked:bg-amber-50/50 transition text-sm">
+                    <span class="font-semibold block text-stone-800">🌤️ น้ำตาลอ่อน / น้ำตาลซอฟต์ / ละมุน</span>
+                    <span class="text-xs text-stone-500">ภาพรวมใบหน้าดูซอฟต์ สดใส ไม่ตัดกันแรง</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q4" value="deep" class="peer hidden">
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-teal peer-checked:bg-indigo-50/50 transition text-sm">
+                    <span class="font-semibold block text-stone-800">🌙 ดำสนิท / น้ำตาลเข้มชัด / คมเข้ม</span>
+                    <span class="text-xs text-stone-500">สีผมและดวงตามีความเข้มตัดกับผิวชัดเจน</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="p-5 rounded-2xl bg-stone-50/80 border border-stone-200/70">
+              <p class="font-semibold text-brand-navy mb-3">5. เวลาทาปากหรือปัดแก้ม โทนสีไหนที่ทำให้หน้าดูสดใสมีชีวิตชีวาที่สุด?</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="q5" value="warm" class="peer hidden" required>
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-terracotta peer-checked:bg-orange-50/50 transition text-sm">
+                    <span class="font-semibold block text-orange-600">🍑 พีช / ส้มคอรัล / น้ำตาลอิฐ</span>
+                    <span class="text-xs text-stone-500">ทาแล้วดูสุขภาพดี ไม่ลอย</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q5" value="cool" class="peer hidden">
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-teal peer-checked:bg-pink-50/50 transition text-sm">
+                    <span class="font-semibold block text-pink-600">🍓 ชมพูบาร์บี้ / ชมพูกุหลาบ / แดงเบอร์รี</span>
+                    <span class="text-xs text-stone-500">ทาแล้วฟันดูขาว หน้าดูผ่อง</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Q6 -->
+            <div class="p-5 rounded-2xl bg-stone-50/80 border border-stone-200/70">
+              <p class="font-semibold text-brand-navy mb-3">6. เวลาออกแดดจัดๆ ผิวของคุณมักจะมีปฏิกิริยาอย่างไร?</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="q6" value="light" class="peer hidden" required>
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-gold peer-checked:bg-amber-50/50 transition text-sm">
+                    <span class="font-semibold block text-stone-800">☀️ แดงง่าย / ผิวไวต่อแดด หรือดูสว่างขึ้น</span>
+                    <span class="text-xs text-stone-500">โทนสีผิวมีความโปร่ง สว่าง หรือนุ่มนวล</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q6" value="deep" class="peer hidden">
+                  <div class="p-3.5 rounded-xl bg-white border-2 border-stone-200 peer-checked:border-brand-teal peer-checked:bg-amber-50/50 transition text-sm">
+                    <span class="font-semibold block text-stone-800">🤎 ผิวคล้ำ/แทนง่าย สีผิวดูเข้มคมชัดขึ้น</span>
+                    <span class="text-xs text-stone-500">เม็ดสีผิวมีความเข้มข้น รับกับสีโทนลึกได้ดี</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button type="submit" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-brand-terracotta to-brand-gold text-white font-bold text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-sparkles"></i>
+                <span>วิเคราะห์ผลลัพธ์ Personal Color ของฉัน</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Quiz Result Container -->
+        <div id="quiz-result" class="hidden space-y-6 fade-in">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ==================================================================== -->
+      <!-- TAB 3: AI ANALYZER & OUTFIT STYLIST (AI วิเคราะห์โทน & จัดชุด) -->
+      <!-- ==================================================================== -->
+      <section id="tab-ai" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-stone-100">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">
+                <i class="fa-solid fa-robot"></i> AI Personal Stylist
+              </span>
+              <h2 class="font-brand text-2xl sm:text-3xl font-bold text-brand-teal mt-2">AI วิเคราะห์โทนสี & ช่วยจัดชุดแมตช์ลุค</h2>
+              <p class="text-stone-500 text-sm mt-1">อัปโหลดรูปภาพ (เซลฟี่แสงธรรมชาติ หรือเสื้อผ้าที่มีอยู่) พร้อมเลือกโอกาสที่ต้องการ ให้ AI ช่วยจัดเซ็ตแต่งตัวให้เป๊ะ!</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Input Panel -->
+            <div class="lg:col-span-5 space-y-4">
+              <!-- ข้อมูลชื่อและอายุสำหรับ AI -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-brand-navy mb-1">ชื่อผู้รับคำแนะนำ</label>
+                  <input id="ai-user-name" type="text" placeholder="ชื่อเล่นของคุณ..." class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-400">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-brand-navy mb-1">อายุ (ปี)</label>
+                  <input id="ai-user-age" type="number" min="5" max="100" placeholder="เช่น 22" class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-400">
+                </div>
+              </div>
+
+              <!-- Image Upload -->
+              <div class="p-4 rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50/70 text-center hover:border-purple-400 transition">
+                <label for="ai-photo-input" class="cursor-pointer block">
+                  <div id="ai-photo-preview-box" class="flex flex-col items-center justify-center py-4">
+                    <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xl mb-2">
+                      <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-brand-navy">อัปโหลดรูปหน้า / รูปเสื้อผ้า (ไม่บังคับ)</p>
+                    <p class="text-xs text-stone-500 mt-0.5">รองรับไฟล์ JPG, PNG เพื่อวิเคราะห์โทนสีจากภาพ</p>
+                  </div>
+                  <img id="ai-photo-preview" src="" alt="Preview" class="hidden max-h-48 mx-auto rounded-xl object-cover shadow-sm">
+                </label>
+                <input id="ai-photo-input" type="file" accept="image/*" class="hidden" onchange="handleAiPhotoUpload(event)">
+              </div>
+
+              <!-- Tone Override / Auto -->
+              <div>
+                <label class="block text-xs font-semibold text-brand-navy mb-1.5">โทนสี Personal Color ของคุณ</label>
+                <select id="ai-tone-select" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400">
+                  <option value="auto">ให้ AI ช่วยประเมินจากภาพ / ค่าเริ่มต้น</option>
+                  <option value="spring">🌸 Spring (ฤดูใบไม้ผลิ - Warm Light)</option>
+                  <option value="summer">🌊 Summer (ฤดูร้อน - Cool Light)</option>
+                  <option value="autumn">🍂 Autumn (ฤดูใบไม้ร่วง - Warm Deep)</option>
+                  <option value="winter">❄️ Winter (ฤดูหนาว - Cool Deep)</option>
+                </select>
+              </div>
+
+              <!-- Occasion -->
+              <div>
+                <label class="block text-xs font-semibold text-brand-navy mb-1.5">โอกาส / สถานที่ที่จะไป</label>
+                <select id="ai-occasion-select" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400">
+                  <option value="cafe">☕ ไปคาเฟ่ / ถ่ายรูปเล่นชิลล์ๆ</option>
+                  <option value="work">💼 ทำงานออฟฟิศ / ประชุมสำคัญ (Smart Casual)</option>
+                  <option value="date">🌹 ออกเดท / ดินเนอร์มื้อพิเศษ</option>
+                  <option value="wedding">💒 ไปงานแต่งงาน / งานเลี้ยงกลางวัน-กลางคืน</option>
+                  <option value="campus">🎒 ไปเรียนมหาลัย / เดินห้างวันหยุด</option>
+                </select>
+              </div>
+
+              <!-- Style Vibe -->
+              <div>
+                <label class="block text-xs font-semibold text-brand-navy mb-1.5">สไตล์ที่ชอบ</label>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="ai-style" value="minimal" class="peer hidden" checked>
+                    <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 font-medium text-center">มินิมอล เกาหลี</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="ai-style" value="oldmoney" class="peer hidden">
+                    <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 font-medium text-center">เรียบหรู ดูแพง</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="ai-style" value="sweet" class="peer hidden">
+                    <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 font-medium text-center">หวานละมุน ลูกคุณ</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="ai-style" value="street" class="peer hidden">
+                    <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 font-medium text-center">เท่ สมาร์ท คล่องตัว</div>
+                  </label>
+                </div>
+              </div>
+
+              <button onclick="runAiStylist()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-brand-teal text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>ให้ AI วิเคราะห์และจัดชุดให้เลย</span>
+              </button>
+            </div>
+
+            <!-- Right Output Panel -->
+            <div class="lg:col-span-7">
+              <div id="ai-output-box" class="h-full min-h-[340px] rounded-2xl bg-gradient-to-br from-stone-50 to-brand-sand/50 border border-stone-200 p-6 flex flex-col justify-center">
+                <div class="text-center max-w-md mx-auto space-y-3">
+                  <div class="w-16 h-16 rounded-2xl bg-white shadow-sm border border-stone-200 flex items-center justify-center mx-auto text-2xl text-purple-600">
+                    <i class="fa-solid fa-shirt"></i>
+                  </div>
+                  <h3 class="font-bold text-lg text-brand-navy">พร้อมช่วยคุณแมตช์ลุคแล้ว!</h3>
+                  <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                    เลือกโอกาสและสไตล์ด้านซ้าย หรืออัปโหลดรูปภาพของคุณ แล้วกดปุ่ม <strong>“ให้ AI วิเคราะห์และจัดชุดให้เลย”</strong> ระบบจะแนะนำสีเสื้อ กางเกง/กระโปรง รองเท้า และไอเทมเสริมที่ขับผิวคุณที่สุด
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================== -->
+      <!-- TAB 4: MAKEUP BY TONE (สไตล์แต่งหน้าแยกโทน 4 ฤดู) -->
+      <!-- ==================================================================== -->
+      <section id="tab-makeup" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
+          <div class="pb-4 border-b border-stone-100">
+            <span class="text-xs font-semibold text-pink-600 uppercase tracking-wider">Personal Color Makeup Guide</span>
+            <h2 class="font-brand text-2xl sm:text-3xl font-bold text-brand-teal mt-1">สไตล์การแต่งหน้าแยกตาม Personal Color</h2>
+            <p class="text-stone-500 text-sm mt-1">เลือกโทนสีผิวของคุณเพื่อดูสีรองพื้น อายแชโดว์ บลัชออน และลิปสติกที่ทาแล้วหน้าไบรท์ที่สุด</p>
+          </div>
+
+          <!-- Season Selector Pills -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="renderMakeup('spring')" data-makeup="spring" class="makeup-tab-btn py-3 px-4 rounded-2xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+              <span>🌸 Spring</span>
+            </button>
+            <button onclick="renderMakeup('summer')" data-makeup="summer" class="makeup-tab-btn py-3 px-4 rounded-2xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+              <span>🌊 Summer</span>
+            </button>
+            <button onclick="renderMakeup('autumn')" data-makeup="autumn" class="makeup-tab-btn py-3 px-4 rounded-2xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+              <span>🍂 Autumn</span>
+            </button>
+            <button onclick="renderMakeup('winter')" data-makeup="winter" class="makeup-tab-btn py-3 px-4 rounded-2xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+              <span>❄️ Winter</span>
+            </button>
+          </div>
+
+          <!-- Makeup Content -->
+          <div id="makeup-content" class="fade-in">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================== -->
+      <!-- TAB 5: TRAVEL & WEATHER OUTFITS (ที่เที่ยว & ชุดตามอากาศ) -->
+      <!-- ==================================================================== -->
+      <section id="tab-travel" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
+          <div class="pb-4 border-b border-stone-100">
+            <span class="text-xs font-semibold text-sky-600 uppercase tracking-wider">Travel & Weather Styling</span>
+            <h2 class="font-brand text-2xl sm:text-3xl font-bold text-brand-teal mt-1">ที่เที่ยว & จัดชุดแต่งตัวตามสภาพอากาศ</h2>
+            <p class="text-stone-500 text-sm mt-1">เลือกโทนสีผิว จุดหมายปลายทาง และสภาพอากาศ เพื่อให้ระบบจัดเซ็ตเสื้อผ้าที่ทั้งสวยและใส่สบาย</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="travel-tone" class="block text-xs font-semibold text-brand-navy mb-1.5">โทนสี Personal Color</label>
+              <select id="travel-tone" onchange="renderTravelOutfits()" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm">
+                <option value="spring">🌸 Spring (ใบไม้ผลิ)</option>
+                <option value="summer">🌊 Summer (ฤดูร้อน)</option>
+                <option value="autumn">🍂 Autumn (ใบไม้ร่วง)</option>
+                <option value="winter">❄️ Winter (ฤดูหนาว)</option>
+              </select>
+            </div>
+            <div>
+              <label for="travel-weather" class="block text-xs font-semibold text-brand-navy mb-1.5">สภาพอากาศ / อุณหภูมิ</label>
+              <select id="travel-weather" onchange="renderTravelOutfits()" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm">
+                <option value="hot">☀️ อากาศร้อน / ทะเล / คาเฟ่กลางแจ้ง (28-36°C)</option>
+                <option value="mild">🌤️ อากาศเย็นสบาย / ขึ้นดอย / ฤดูใบไม้ผลิ (16-24°C)</option>
+                <option value="cold">❄️ อากาศหนาว / หิมะ / ต่างประเทศ (0-14°C)</option>
+                <option value="rainy">🌧️ หน้าฝน / อากาศชื้นแฉะ</option>
+              </select>
+            </div>
+            <div>
+              <label for="travel-place" class="block text-xs font-semibold text-brand-navy mb-1.5">สไตล์สถานที่ท่องเที่ยว</label>
+              <select id="travel-place" onchange="renderTravelOutfits()" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm">
+                <option value="beach">🏖️ ทะเล / เกาะ / รีสอร์ท</option>
+                <option value="mountain">⛰️ ภูเขา / แคมป์ปิ้ง / สวนดอกไม้</option>
+                <option value="city">🏙️ เดินเที่ยวในเมือง / ช้อปปิ้ง / พิพิธภัณฑ์</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="travel-result" class="fade-in">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================== -->
+      <!-- TAB 6: GOOGLE MAPS NEARBY STORES (ร้านเสื้อผ้าใกล้ฉัน) -->
+      <!-- ==================================================================== -->
+      <section id="tab-maps" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
+          <div class="pb-4 border-b border-stone-100">
+            <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Store Locator</span>
+            <h2 class="font-brand text-2xl sm:text-3xl font-bold text-brand-teal mt-1">ค้นหาร้านเสื้อผ้า & ช้อปปิ้งมอลล์ใกล้ฉัน</h2>
+            <p class="text-stone-500 text-sm mt-1">ค้นหาร้านเสื้อผ้าแฟชั่น ห้างสรรพสินค้า หรือย่านช้อปปิ้งใกล้ตำแหน่งของคุณผ่าน Google Maps</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="maps-search-input" type="text" value="ร้านเสื้อผ้าแฟชั่น ใกล้ฉัน" placeholder="พิมพ์ชื่อย่าน หรือร้านค้า เช่น สยามสแควร์, ยูนิโคล่..." class="flex-1 px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+            <button onclick="searchMaps()" class="px-5 py-2.5 rounded-xl bg-brand-teal text-white text-sm font-semibold hover:bg-brand-navy transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-magnifying-glass"></i> ค้นหาบนแผนที่
+            </button>
+            <button onclick="useMyLocationMaps()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-location-crosshairs"></i> ใช้พิกัด GPS ฉัน
+            </button>
+          </div>
+
+          <!-- Quick Area Chips -->
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="text-stone-400 py-1">ย่านยอดฮิต:</span>
+            <button onclick="searchMaps('ร้านเสื้อผ้า สยามสแควร์')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium transition">สยามสแควร์</button>
+            <button onclick="searchMaps('ร้านเสื้อผ้า เซ็นทรัลเวิลด์')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium transition">เซ็นทรัลเวิลด์</button>
+            <button onclick="searchMaps('ร้านเสื้อผ้า ตลาดนัดจตุจักร')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium transition">จตุจักร</button>
+            <button onclick="searchMaps('UNIQLO ใกล้ฉัน')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium transition">UNIQLO ใกล้ฉัน</button>
+          </div>
+
+          <p id="maps-status" class="text-xs text-stone-500">กำลังแสดงผลการค้นหา: ร้านเสื้อผ้าแฟชั่น ใกล้ฉัน</p>
+
+          <div class="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
+            <iframe id="maps-iframe" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B9%80%E0%B8%AA%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B8%9C%E0%B9%89%E0%B8%B2%E0%B9%81%E0%B8%9F%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%99+%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%89%E0%B8%B1%E0%B8%99&t=&z=13&ie=UTF8&iwloc=&output=embed">
+            </iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================== -->
+      <!-- TAB 7: 4 SEASONS PALETTE LIBRARY (คลังพาเลตต์สี 4 ฤดู) -->
+      <!-- ==================================================================== -->
+      <section id="tab-palette" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
+          <div class="pb-4 border-b border-stone-100">
+            <span class="text-xs font-semibold text-brand-terracotta uppercase tracking-wider">Color Swatch Library</span>
+            <h2 class="font-brand text-2xl sm:text-3xl font-bold text-brand-teal mt-1">คลังพาเลตต์สีประจำตัว 4 ฤดู (4 Seasons)</h2>
+            <p class="text-stone-500 text-sm mt-1">เปรียบเทียบชุดสีทั้ง 4 ฤดูกาล คลิกที่วงกลมสีใดก็ได้เพื่อคัดลอกรหัส Hex Code ไปใช้เทียบสีเสื้อผ้าหรือแต่งภาพ</p>
+          </div>
+
+          <div id="palette-library-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================== -->
+      <!-- TAB 8: HISTORY (จัดเก็บข้อมูลผู้ทำแต่ละครั้ง & ประวัติการประเมิน) -->
+      <!-- ==================================================================== -->
+      <section id="tab-history" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-stone-100">
+            <div>
+              <span class="text-xs font-semibold text-brand-teal uppercase tracking-wider">Participant Records & Database</span>
+              <h2 class="font-brand text-2xl sm:text-3xl font-bold text-brand-teal mt-1">ฐานข้อมูลผู้ทำแบบทดสอบ & ประวัติการประเมิน</h2>
+              <p class="text-stone-500 text-sm mt-1">จัดเก็บข้อมูลชื่อ อายุ ช่วงวัย (Gen) และโทนสีของผู้ทำแบบทดสอบแต่ละครั้งอัตโนมัติ</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportHistoryCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i> ดาวน์โหลดข้อมูล (CSV)
+              </button>
+              <button onclick="clearAllHistory()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 transition">
+                <i class="fa-solid fa-trash-can mr-1"></i> ล้างข้อมูลทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Stats -->
+          <div id="history-stats" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6 relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+              <input id="history-search" type="text" oninput="renderHistory()" placeholder="ค้นหาตามชื่อผู้ทำ หรือช่วงวัย (Gen)..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal/40">
+            </div>
+            <div class="sm:col-span-3">
+              <select id="history-filter-season" onchange="renderHistory()" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm">
+                <option value="all">ทุกโทนสี (All Seasons)</option>
+                <option value="spring">🌸 Spring</option>
+                <option value="summer">🌊 Summer</option>
+                <option value="autumn">🍂 Autumn</option>
+                <option value="winter">❄️ Winter</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <select id="history-filter-gen" onchange="renderHistory()" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm">
+                <option value="all">ทุกช่วงวัย (All Gens)</option>
+                <option value="Gen Alpha">Gen Alpha (&lt;14 ปี)</option>
+                <option value="Gen Z">Gen Z (14-29 ปี)</option>
+                <option value="Gen Y">Gen Y (30-45 ปี)</option>
+                <option value="Gen X">Gen X (46-61 ปี)</option>
+                <option value="Baby Boomer">Baby Boomer (62+ ปี)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="history-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- COMMENTS MODAL (หน้าต่างดูความคิดเห็นทั้งหมด) -->
+  <!-- ====================================================================== -->
+  <div id="comments-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden fade-in">
+      <div class="p-5 border-b border-stone-100 flex items-center justify-between bg-brand-cream">
+        <h3 class="font-bold text-brand-teal flex items-center gap-2">
+          <i class="fa-solid fa-comments text-brand-terracotta"></i>
+          ความคิดเห็นและรีวิวจากผู้ใช้งาน
+        </h3>
+        <button onclick="closeCommentsModal()" class="w-8 h-8 rounded-full bg-white text-stone-500 hover:text-stone-800 flex items-center justify-center shadow-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="comments-modal-list" class="p-5 overflow-y-auto space-y-3 flex-1">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- JAVASCRIPT LOGIC -->
+  <!-- ====================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1A. SEASON DATA (ฐานข้อมูลโทนสี 4 ฤดู: เสื้อผ้า เมคอัพ แบรนด์)
+    // ------------------------------------------------------------------------
+    const SEASON_DATA = {
+      spring: {
+        name: 'Spring (ฤดูใบไม้ผลิ)',
+        shortName: '🌸 Spring',
+        undertone: 'Warm & Light • อันเดอร์โทนเหลืองอบอุ่น สดใส โปร่งสว่าง',
+        gradient: 'from-amber-400 via-orange-400 to-rose-400',
+        badgeBg: 'bg-orange-100 text-orange-800 border-orange-200',
+        summary: 'คุณเป็นคนที่มีความสดใส อบอุ่น และดูอ่อนเยาว์เป็นธรรมชาติ สีผิวของคุณจะเปล่งประกายที่สุดเมื่อจับคู่กับสีโทนอุ่นที่มีความสว่างและสดใส (Warm & Clear) คล้ายดอกไม้ผลิบานในแสงแดดยามเช้า',
+        bestColors: [
+          { name: 'พีชละมุน', hex: '#FFB085' },
+          { name: 'ส้มคอรัล', hex: '#FF7F6B' },
+          { name: 'เหลืองครีม', hex: '#FBE49B' },
+          { name: 'ขาวงาช้าง', hex: '#FAF3E3' },
+          { name: 'เขียวมิ้นต์อุ่น', hex: '#88D4B8' },
+          { name: 'น้ำตาลคาเมลอ่อน', hex: '#D4A373' }
+        ],
+        avoidColors: [
+          { name: 'ดำสนิททึบ', hex: '#111111' },
+          { name: 'เทาหม่นเข้ม', hex: '#4B5563' },
+          { name: 'ม่วงพลัมเข้ม', hex: '#4A1D4B' }
+        ],
+        jewelry: 'ทองคำ (Yellow Gold), โรสโกลด์ (Rose Gold) หรือไข่มุกสีครีม จะช่วยขับผิวให้ดูโกลว์สุขภาพดี',
+        brandSets: [
+          { brand: 'UNIQLO', set: 'เสื้อคาร์ดิแกนผ้าถักสีครีมงาช้าง + กางเกงลินินทรงหลวมสีเบจอ่อน' },
+          { brand: 'POMELO', set: 'มินิเดรสลายดอกไม้โทนสีพีช-คอรัล ทรงเอไลน์รับแสงธรรมชาติ' },
+          { brand: 'ZARA', set: 'เบลเซอร์ผ้าพลิ้วสีน้ำตาลคาเมลอ่อน แมตช์กับเสื้อสายเดี่ยวสีขาวครีม' }
+        ],
+        shopKeywords: {
+          shopee: 'เสื้อผ้าโทนสีพีช ครีม พาสเทลอุ่น',
+          tiktok: 'แต่งตัว Personal Color Spring โทนอุ่น',
+          pinterest: 'Spring color palette outfit aesthetic'
+        },
+        makeup: {
+          base: 'รองพื้นโทนเหลืองธรรมชาติ (Warm Ivory / Warm Beige) เน้นงานผิวฉ่ำโกลว์ (Dewy Skin) ไม่แมตต์จนเกินไป',
+          eyes: 'อายแชโดว์สีน้ำตาลทอง แชมเปญ พีชชิมเมอร์ กรีดอายไลเนอร์สีน้ำตาลอ่อนให้ดวงตาดูหวานละมุน',
+          blush: 'บลัชออนสีส้มพีช (Peach), แอปริคอต หรือคอรัลอ่อน ปัดบริเวณหน้าแก้มให้ดูสดใส',
+          lip: 'ลิปทิ้นต์หรือลิปกลอสสีส้มคอรัล ชมพูพีช หรือแดงส้มฉ่ำวาว'
+        }
+      },
+      summer: {
+        name: 'Summer (ฤดูร้อน)',
+        shortName: '🌊 Summer',
+        undertone: 'Cool & Light • อันเดอร์โทนชมพูเย็น นุ่มนวล ละมุนสบายตา',
+        gradient: 'from-sky-400 via-indigo-300 to-pink-300',
+        badgeBg: 'bg-sky-100 text-sky-800 border-sky-200',
+        summary: 'คุณมีบุคลิกที่ดูนุ่มนวล อ่อนโยน สะอาดตา และมีเสน่ห์แบบผู้ดี สีที่ขับผิวคุณได้ดีที่สุดคือสีโทนเย็นที่มีความละมุน (Cool & Soft/Pastel) ช่วยให้ใบหน้าดูผ่องใสและดูแพงอย่างเป็นธรรมชาติ',
+        bestColors: [
+          { name: 'ฟ้าพาสเทล', hex: '#A8D0E6' },
+          { name: 'ชมพูกุหลาบ', hex: '#E8A5B8' },
+          { name: 'ม่วงลาเวนเดอร์', hex: '#C7B8EA' },
+          { name: 'ขาวโอโม่', hex: '#FFFFFF' },
+          { name: 'เทาเงินอ่อน', hex: '#CBD5E1' },
+          { name: 'ฟ้าหม่นยีนส์', hex: '#7692B3' }
+        ],
+        avoidColors: [
+          { name: 'ส้มสด / ส้มอิฐ', hex: '#D95D24' },
+          { name: 'เหลืองมัสตาร์ด', hex: '#CA8A04' },
+          { name: 'น้ำตาลเข้มจัด', hex: '#451A03' }
+        ],
+        jewelry: 'เครื่องประดับสีเงิน (Silver), ทองคำขาว (White Gold) หรือมุกสีขาวบริสุทธิ์ ช่วยให้หน้าดูไบรท์ขึ้นทันที',
+        brandSets: [
+          { brand: 'UNIQLO', set: 'เสื้อเชิ้ตผ้าคอตตอนสีฟ้าพาสเทล + กางเกงสแล็คสีขาวโอโม่หรือเทาอ่อน' },
+          { brand: 'GENTLEWOMAN', set: 'เสื้อครอปผ้าทวีดสีชมพูกุหลาบอ่อน คู่กับกระโปรงทรงเอสีขาว' },
+          { brand: 'POMELO', set: 'ชุดเซ็ตเสื้อแขนตุ๊กตาสีม่วงลาเวนเดอร์ แมตช์กับกางเกงยีนส์สีฟ้าอ่อน' }
+        ],
+        shopKeywords: {
+          shopee: 'เสื้อผ้าสีพาสเทล ฟ้าอ่อน ชมพูละมุน',
+          tiktok: 'แต่งตัว Personal Color Summer โทนเย็น',
+          pinterest: 'Summer personal color outfit pastel cool tone'
+        },
+        makeup: {
+          base: 'รองพื้นโทนชมพูธรรมชาติ (Cool Porcelain / Cool Beige) เน้นผิวเนียนละเอียด กึ่งแมตต์กึ่งซาติน',
+          eyes: 'อายแชโดว์สีชมพูตุ่น น้ำตาลอมเทา (Taupe) หรือกลิตเตอร์สีเงินมุก',
+          blush: 'บลัชออนสีชมพูเบบี้พิงก์ ชมพูนม หรือชมพูอมม่วงลาเวนเดอร์อ่อนๆ',
+          lip: 'ลิปสติกสีชมพูกุหลาบ (MLBB Rose), ชมพูเบอร์รีอ่อน หรือลิปกลอสสีชมพูใส'
+        }
+      },
+      autumn: {
+        name: 'Autumn (ฤดูใบไม้ร่วง)',
+        shortName: '🍂 Autumn',
+        undertone: 'Warm & Deep • อันเดอร์โทนเหลืองอบอุ่น สุขุม ลุ่มลึก มีเสน่ห์',
+        gradient: 'from-amber-700 via-orange-700 to-stone-700',
+        badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
+        summary: 'คุณมีเสน่ห์แบบผู้ใหญ่ที่ดูอบอุ่น น่าค้นหา และคลาสสิก สีที่เสริมบุคลิกของคุณได้ดีที่สุดคือสีเอิร์ธโทนและสีโทนอุ่นที่มีความเข้มข้น (Warm & Rich) ทำให้ผิวดูเนียนสวยและหรูหรา',
+        bestColors: [
+          { name: 'ส้มอิฐ Terracotta', hex: '#C87D55' },
+          { name: 'น้ำตาลคาราเมล', hex: '#A47148' },
+          { name: 'เขียวมะกอก', hex: '#6B7A52' },
+          { name: 'ครีมเบจอบอุ่น', hex: '#E6D5B8' },
+          { name: 'เหลืองมัสตาร์ด', hex: '#C6923A' },
+          { name: 'น้ำตาลช็อกโกแลต', hex: '#5C3A21' }
+        ],
+        avoidColors: [
+          { name: 'ชมพูบาร์บี้นีออน', hex: '#EC4899' },
+          { name: 'ฟ้าสว่างจัด', hex: '#38BDF8' },
+          { name: 'ขาวจั๊วะอมฟ้า', hex: '#F0F9FF' }
+        ],
+        jewelry: 'ทองคำด้าน (Matte Gold), ทองเหลืองวินเทจ หรือโรสโกลด์เข้ม เข้ากับผิวโทนอุ่นของชาว Autumn สุดๆ',
+        brandSets: [
+          { brand: 'ZARA', set: 'เบลเซอร์สีน้ำตาลคาราเมล + กางเกงทรงกระบอกสีครีมเบจและเข็มขัดหนัง' },
+          { brand: 'UNIQLO', set: 'เสื้อสเวตเตอร์ไหมพรมสีเขียวมะกอก คู่กับกางเกงชิโน่สีน้ำตาลเข้ม' },
+          { brand: 'POMELO', set: 'เดรสยาวผ้าลินินสีส้มอิฐ Terracotta คาดเอวด้วยเข็มขัดสาน' }
+        ],
+        shopKeywords: {
+          shopee: 'เสื้อผ้าเอิร์ธโทน น้ำตาล ส้มอิฐ เขียวมะกอก',
+          tiktok: 'แต่งตัว Personal Color Autumn เอิร์ธโทน',
+          pinterest: 'Autumn color palette earth tone outfit'
+        },
+        makeup: {
+          base: 'รองพื้นโทนเหลืองอบอุ่นหรือโทนน้ำผึ้ง (Warm Sand / Golden Beige) งานผิวเนียนนุ่มดูสุขภาพดี',
+          eyes: 'อายแชโดว์สีน้ำตาลทองแดง บรอนซ์ ส้มอิฐ หรือน้ำตาลช็อกโกแลต คัดเบ้าให้ดวงตาดูมีมิติ',
+          blush: 'บลัชออนสีส้มอิฐ สีน้ำตาลนู้ด (Nude Tan) หรือสีบ่มแดด Terracotta',
+          lip: 'ลิปสติกเนื้อกำมะหยี่สีส้มอิฐ แดงก่ำอมส้ม (Brick Red) หรือน้ำตาลนู้ด'
+        }
+      },
+      winter: {
+        name: 'Winter (ฤดูหนาว)',
+        shortName: '❄️ Winter',
+        undertone: 'Cool & Deep • อันเดอร์โทนชมพูเย็น คมชัด โดดเด่น ทันสมัย',
+        gradient: 'from-slate-800 via-indigo-900 to-rose-800',
+        badgeBg: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+        summary: 'คุณมีโครงหน้าและสีผม/ดวงตาที่คมชัด โดดเด่น และดูทันสมัย มีพลัง สีที่ขับออร่าคุณได้ดีที่สุดคือสีโทนเย็นที่มีความชัดเจนและตัดกันสูง (Cool & Vivid/High-Contrast) ใส่สีเข้มหรือสีสดแล้วหน้าพุ่งสุดๆ',
+        bestColors: [
+          { name: 'ดำสนิท Jet Black', hex: '#18181B' },
+          { name: 'ขาวบริสุทธิ์', hex: '#FFFFFF' },
+          { name: 'น้ำเงินรอยัล', hex: '#1D4ED8' },
+          { name: 'แดงเชอร์รี', hex: '#BE123C' },
+          { name: 'กรมท่าเข้ม', hex: '#1E293B' },
+          { name: 'ชมพูมาเจนต้า', hex: '#C026D3' }
+        ],
+        avoidColors: [
+          { name: 'ส้มพีชอ่อน', hex: '#FDBA74' },
+          { name: 'น้ำตาลเบจหม่น', hex: '#B49A78' },
+          { name: 'เขียวขี้ม้าตุ่น', hex: '#656D4A' }
+        ],
+        jewelry: 'เครื่องประดับสีเงินเงา (Polished Silver), ทองคำขาว หรือเพชร/คริสตัลแวววาว จะช่วยเสริมความคมชัดให้ใบหน้า',
+        brandSets: [
+          { brand: 'ZARA', set: 'สูทเบลเซอร์สีดำสนิท + เสื้อเชิ้ตสีขาวบริสุทธิ์ ลุคคมชัดเรียบหรู' },
+          { brand: 'GENTLEWOMAN', set: 'เสื้อปาดไหล่สีแดงเชอร์รีเข้ม แมตช์กับกางเกงยีนส์สีเข้มหรือกระโปรงดำ' },
+          { brand: 'UNIQLO', set: 'เสื้อคอเต่าผ้าเมอริโนสีกรมท่าเข้ม คู่กับกางเกงทรงตรงสีขาวโอโม่' }
+        ],
+        shopKeywords: {
+          shopee: 'เสื้อผ้าสีขาวดำ กรมท่า แดงเชอร์รี เรียบหรู',
+          tiktok: 'แต่งตัว Personal Color Winter โทนเข้มคมชัด',
+          pinterest: 'Winter personal color outfit chic high contrast'
+        },
+        makeup: {
+          base: 'รองพื้นโทนเย็นหรือโทนกลางสว่าง (Cool Ivory / Neutral Porcelain) เน้นผิวเรียบเนียนกระจ่างใส',
+          eyes: 'อายแชโดว์สีเทาเงิน น้ำตาลเข้มอมม่วง หรือกรีดอายไลเนอร์สีดำคมชัดให้ดวงตาดูเฉี่ยว',
+          blush: 'บลัชออนสีชมพูเย็น (Cool Pink) หรือสีพลัมเบอร์รีปัดบางๆ ให้ดูเลือดฝาด',
+          lip: 'ลิปสติกสีแดงเชอร์รี แดงเบอร์กันดี หรือชมพูฟูเชียที่ช่วยขับฟันให้ดูขาว'
+        }
+      }
+    };
+
+    // ------------------------------------------------------------------------
+    // 1B. GENERATION DATA & HELPER (คำนวณเจนจากอายุ และคำแนะนำการแต่งตัวแต่ละเจน)
+    // ------------------------------------------------------------------------
+    function getGenerationByAge(ageInput) {
+      const age = parseInt(ageInput, 10);
+      if (isNaN(age) || age < 14) {
+        return {
+          code: 'Gen Alpha',
+          label: 'Gen Alpha (อายุต่ำกว่า 14 ปี)',
+          badgeClass: 'bg-pink-100 text-pink-700 border-pink-200',
+          vibe: 'สดใส คล่องตัว สนุกสนานสมวัย',
+          outfitAdvice: 'เน้นเสื้อผ้าเนื้อผ้านุ่มระบายอากาศดี เคลื่อนไหวคล่องตัว เช่น เสื้อยืดโอเวอร์ไซส์สีพาสเทลตามโทนสีผิว กางเกงยีนส์ขาสั้น/ขายาวทรงสบาย หรือชุดเอี๊ยมแมตช์กับรองเท้าผ้าใบคู่โปรด เพิ่มความน่ารักด้วยกิ๊บหรือหมวกแก๊ปสีเข้าชุด'
+        };
+      } else if (age <= 29) {
+        return {
+          code: 'Gen Z',
+          label: 'Gen Z (อายุ 14 - 29 ปี)',
+          badgeClass: 'bg-purple-100 text-purple-700 border-purple-200',
+          vibe: 'อินเทรนด์ กล้า Mix & Match ถ่ายรูปขึ้นกล้อง',
+          outfitAdvice: 'สนุกกับการจับคู่ซิลลูเอตที่แตกต่าง เช่น เสื้อครอปพอดีตัวคู่กับกางเกงคาร์โก้หรือยีนส์ทรง Baggy, สไตล์ Y2K หรือ Korean Minimal โดยดึงสีหลักจากพาเลตต์ Personal Color มาเป็นจุดเด่น และเลเยอร์ด้วยเครื่องประดับเงิน/ทองตามอันเดอร์โทน'
+        };
+      } else if (age <= 45) {
+        return {
+          code: 'Gen Y',
+          label: 'Gen Y / Millennials (อายุ 30 - 45 ปี)',
+          badgeClass: 'bg-teal-100 text-teal-800 border-teal-200',
+          vibe: 'Smart Casual คล่องตัว ดูดีมีภูมิฐาน',
+          outfitAdvice: 'เน้นเสื้อผ้าคัตติ้งเนี้ยบที่ปรับเปลี่ยนได้หลายโอกาส (Day-to-Night) เช่น เบลเซอร์ทรงสวยทับเสื้อตัวในสีขับผิว กางเกงสแล็คเอวสูงหรือกระโปรงทรงเอ ใช้เทคนิคจับคู่สีโทนเดียวกัน (Monochrome) หรือสีกลางคู่กับสีเด่นในพาเลตต์เพื่อให้ลุคดูทันสมัยและน่าเชื่อถือ'
+        };
+      } else if (age <= 61) {
+        return {
+          code: 'Gen X',
+          label: 'Gen X (อายุ 46 - 61 ปี)',
+          badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+          vibe: 'Classic Elegance เรียบหรู ดูสง่างาม',
+          outfitAdvice: 'เลือกเนื้อผ้าที่มีน้ำหนักทิ้งตัวสวย เช่น ผ้าลินินเกรดพรีเมียม ผ้าไหมผสม หรือผ้าฝ้ายทอละเอียด ทรงเสื้อคอวีหรือคอปาดช่วยเปิดช่วงคอให้ดูโปร่ง เลือกใช้สีโทนหลักของ Personal Color บริเวณท่อนบนเพื่อขับใบหน้าให้ดูสดใสและอ่อนเยาว์'
+        };
+      } else {
+        return {
+          code: 'Baby Boomer',
+          label: 'Baby Boomer (อายุ 62 ปีขึ้นไป)',
+          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          vibe: 'Graceful Comfort สบายตัว สดใสมีชีวิตชีวา',
+          outfitAdvice: 'ให้ความสำคัญกับความนุ่มสบายและระบายอากาศได้ดี เช่น เสื้อเชิ้ตทรงหลวมพอดีตัว คาร์ดิแกนผ้าบาง หรือชุดเซ็ตผ้าธรรมชาติ หลีกเลี่ยงสีทึบหม่นใกล้ใบหน้า แล้วเลือกสีสว่างสดใสในโทนของตัวเองมาช่วยขับผิวให้ดูเปล่งปลั่งสุขภาพดี'
+        };
+      }
+    }
+
+    function updateQuizGenPreview(ageVal) {
+      const badge = document.getElementById('quiz-gen-preview');
+      if (!ageVal) {
+        badge.textContent = 'ระบุอายุเพื่อดู Gen ของคุณ';
+        badge.className = 'text-xs px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-600 font-medium';
+        return;
+      }
+      const gen = getGenerationByAge(ageVal);
+      badge.textContent = `✨ ${gen.label}`;
+      badge.className = `text-xs px-3 py-1 rounded-full border font-semibold ${gen.badgeClass}`;
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. STATE & INITIALIZATION
+    // ------------------------------------------------------------------------
+    let currentTone = localStorage.getItem('pco_current_tone') || null;
+    let currentUser = JSON.parse(localStorage.getItem('pco_current_user')) || null;
+    let selectedRating = 5;
+
+    const defaultComments = [
+      { name: 'น้องมายด์ (Spring)', rating: 5, text: 'ทำแบบทดสอบแล้วตรงมากค่ะ พอลองเปลี่ยนมาใส่เสื้อสีครีมพีชกับปัดแก้มสีส้มพีช เพื่อนทักเลยว่าหน้าดูผ่องขึ้น!', date: 'วันนี้' },
+      { name: 'คุณแพรว (Autumn)', rating: 5, text: 'ชอบฟีเจอร์จัดชุดตามสภาพอากาศกับลิงก์ Shopee มาก ใช้ง่าย ไม่ต้องเสียเวลาเดาสีเสื้อผ้าเองเลยค่ะ', date: 'เมื่อวานนี้' }
+    ];
+
+    let commentsList = JSON.parse(localStorage.getItem('pco_comments')) || defaultComments;
+    let historyList = JSON.parse(localStorage.getItem('pco_history')) || [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      switchTab('home');
+      updateSidebarToneUI();
+      syncUserInputs();
+      renderPaletteGrid();
+      renderMakeup(currentTone || 'spring');
+      renderTravelOutfits();
+      renderHistory();
+      updateCommentsUI();
+    });
+
+    function syncUserInputs() {
+      if (!currentUser) return;
+      const qName = document.getElementById('quiz-user-name');
+      const qAge = document.getElementById('quiz-user-age');
+      const aiName = document.getElementById('ai-user-name');
+      const aiAge = document.getElementById('ai-user-age');
+      if (qName && currentUser.name) qName.value = currentUser.name;
+      if (qAge && currentUser.age) {
+        qAge.value = currentUser.age;
+        updateQuizGenPreview(currentUser.age);
+      }
+      if (aiName && currentUser.name) aiName.value = currentUser.name;
+      if (aiAge && currentUser.age) aiAge.value = currentUser.age;
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. TOAST NOTIFICATION (แทนการใช้ alert/confirm)
+    // ------------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-brand-teal text-white border-brand-navy/20'
+        : type === 'warning'
+        ? 'bg-amber-600 text-white border-amber-700/20'
+        : 'bg-purple-700 text-white border-purple-800/20';
+
+      const icon = type === 'success' ? 'fa-circle-check' : type === 'warning' ? 'fa-circle-exclamation' : 'fa-sparkles';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium fade-in ${colors}`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-base shrink-0"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. NAVIGATION & SIDEBAR
+    // ------------------------------------------------------------------------
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabId) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Highlight active nav button
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-brand-teal', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-stone-600', 'hover:bg-stone-100');
+        } else {
+          btn.classList.remove('bg-brand-teal', 'text-white', 'shadow-sm');
+          btn.classList.add('text-stone-600', 'hover:bg-stone-100');
+        }
+      });
+
+      // Sync currentTone to sub-tabs if available
+      if (currentTone) {
+        if (tabId === 'makeup') renderMakeup(currentTone);
+        if (tabId === 'travel') {
+          document.getElementById('travel-tone').value = currentTone;
+          renderTravelOutfits();
+        }
+      }
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+        toggleSidebar();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSidebarToneUI() {
+      const label = document.getElementById('sidebar-tone-label');
+      const userLabel = document.getElementById('sidebar-user-label');
+      const box = document.getElementById('sidebar-tone-status');
+      const countBadge = document.getElementById('sidebar-history-count');
+      if (countBadge) countBadge.textContent = historyList.length;
+
+      if (currentUser && currentUser.name) {
+        const genInfo = currentUser.age ? getGenerationByAge(currentUser.age) : null;
+        userLabel.textContent = genInfo ? `คุณ${currentUser.name} (${genInfo.code})` : `คุณ${currentUser.name}`;
+      } else {
+        userLabel.textContent = 'โทนสีของคุณตอนนี้';
+      }
+
+      if (currentTone && SEASON_DATA[currentTone]) {
+        const data = SEASON_DATA[currentTone];
+        label.textContent = data.shortName;
+        label.className = 'font-bold text-brand-teal truncate';
+        box.className = 'rounded-xl bg-teal-50/80 border border-teal-200 p-3 text-xs flex items-center justify-between gap-2';
+      } else {
+        label.textContent = 'ยังไม่ได้ทำแบบทดสอบ';
+        label.className = 'font-semibold text-amber-800 truncate';
+        box.className = 'rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-xs flex items-center justify-between gap-2';
+      }
+    }
+
+    function previewCoverImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('cover-image');
+        const fallback = document.getElementById('cover-fallback');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        fallback.classList.add('hidden');
+        showToast('อัปเดตรูปปกหน้าแรกเรียบร้อยแล้ว!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. QUIZ LOGIC & RESULT RENDERER
+    // ------------------------------------------------------------------------
+    function submitQuiz(event) {
+      event.preventDefault();
+      const form = event.target;
+      const formData = new FormData(form);
+
+      const userName = (formData.get('userName') || '').trim() || 'ผู้เยี่ยมชม';
+      const userAge = parseInt(formData.get('userAge'), 10) || 25;
+
+      let warm = 0, cool = 0, light = 0, deep = 0;
+
+      // Q1, Q2, Q3, Q5 -> Warm vs Cool
+      ['q1', 'q2', 'q3', 'q5'].forEach(q => {
+        const val = formData.get(q);
+        if (val === 'warm') warm += 2;
+        else if (val === 'cool') cool += 2;
+        else if (val === 'neutral') { warm += 1; cool += 1; }
+      });
+
+      // Q4, Q6 -> Light vs Deep
+      ['q4', 'q6'].forEach(q => {
+        const val = formData.get(q);
+        if (val === 'light') light += 2;
+        else if (val === 'deep') deep += 2;
+      });
+
+      const isWarm = warm >= cool;
+      const isLight = light >= deep;
+
+      let resultKey = 'spring';
+      if (isWarm && isLight) resultKey = 'spring';
+      else if (!isWarm && isLight) resultKey = 'summer';
+      else if (isWarm && !isLight) resultKey = 'autumn';
+      else resultKey = 'winter';
+
+      const record = setCurrentTone(resultKey, 'แบบทดสอบ 6 ข้อ', { name: userName, age: userAge });
+      syncUserInputs();
+      renderQuizResult(resultKey, record);
+      showToast(`บันทึกข้อมูลคุณ${userName} (${record.gen}) เรียบร้อยแล้ว!`);
+    }
+
+    function setCurrentTone(seasonKey, source = 'แบบทดสอบ', userInfo = null) {
+      currentTone = seasonKey;
+      localStorage.setItem('pco_current_tone', seasonKey);
+
+      if (userInfo && (userInfo.name || userInfo.age)) {
+        currentUser = {
+          name: userInfo.name || (currentUser && currentUser.name) || 'ผู้เยี่ยมชม',
+          age: userInfo.age || (currentUser && currentUser.age) || 25
+        };
+        localStorage.setItem('pco_current_user', JSON.stringify(currentUser));
+      }
+
+      const activeName = (currentUser && currentUser.name) ? currentUser.name : 'ผู้เยี่ยมชม';
+      const activeAge = (currentUser && currentUser.age) ? currentUser.age : null;
+      const genObj = activeAge ? getGenerationByAge(activeAge) : null;
+
+      // Save to history
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      const newRecord = {
+        id: Date.now(),
+        name: activeName,
+        age: activeAge,
+        gen: genObj ? genObj.code : 'ไม่ระบุวัย',
+        season: seasonKey,
+        source: source,
+        date: timeStr
+      };
+
+      historyList.unshift(newRecord);
+      if (historyList.length > 100) historyList.pop();
+      localStorage.setItem('pco_history', JSON.stringify(historyList));
+      updateSidebarToneUI();
+      renderHistory();
+      return newRecord;
+    }
+
+    function renderQuizResult(seasonKey, record = null) {
+      const data = SEASON_DATA[seasonKey];
+      const resultContainer = document.getElementById('quiz-result');
+      resultContainer.classList.remove('hidden');
+
+      const displayName = record?.name || currentUser?.name || 'คุณ';
+      const displayAge = record?.age || currentUser?.age || null;
+      const genInfo = displayAge ? getGenerationByAge(displayAge) : null;
+
+      const bestSwatchesHtml = data.bestColors.map(c => `
+        <button type="button" onclick="copyHex('${c.hex}', '${c.name}')" class="group flex flex-col items-center p-2.5 rounded-2xl bg-stone-50 border border-stone-200 hover:border-brand-teal transition">
+          <span class="w-11 h-11 rounded-full shadow-inner border border-black/10 mb-1.5 group-hover:scale-105 transition" style="background-color: ${c.hex};"></span>
+          <span class="text-xs font-semibold text-brand-navy text-center leading-tight">${c.name}</span>
+          <span class="text-[10px] text-stone-400 mt-0.5">${c.hex}</span>
+        </button>
+      `).join('');
+
+      const avoidSwatchesHtml = data.avoidColors.map(c => `
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50/70 border border-rose-100">
+          <span class="w-5 h-5 rounded-full border border-black/10 shrink-0" style="background-color: ${c.hex};"></span>
+          <span class="text-xs font-medium text-rose-800">${c.name}</span>
+        </div>
+      `).join('');
+
+      const brandSetsHtml = data.brandSets.map(b => `
+        <div class="p-4 rounded-2xl bg-brand-cream border border-stone-200/80">
+          <span class="inline-block px-2.5 py-0.5 rounded-md bg-brand-teal text-white text-[11px] font-bold mb-1.5">${b.brand}</span>
+          <p class="text-xs sm:text-sm text-brand-navy leading-relaxed">${b.set}</p>
+        </div>
+      `).join('');
+
+      const genSectionHtml = genInfo ? `
+        <div class="p-5 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-purple-50/60 to-pink-50/70 border border-purple-200/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-purple-900 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa-solid fa-users-viewfinder text-purple-600"></i>
+              คำแนะนำการแต่งตัวเฉพาะช่วงวัย: ${genInfo.label}
+            </h4>
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold border ${genInfo.badgeClass}">
+              สไตล์เด่น: ${genInfo.vibe}
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+            <strong>สำหรับคุณ${displayName} (อายุ ${displayAge} ปี):</strong> ${genInfo.outfitAdvice}
+          </p>
+        </div>
+      ` : '';
+
+      const shopeeUrl = `https://shopee.co.th/search?keyword=${encodeURIComponent(data.shopKeywords.shopee)}`;
+      const tiktokUrl = `https://www.tiktok.com/search?q=${encodeURIComponent(data.shopKeywords.tiktok)}`;
+      const pinUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(data.shopKeywords.pinterest)}`;
+
+      resultContainer.innerHTML = `
+        <div class="bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-md">
+          <!-- Result Header Banner -->
+          <div class="bg-gradient-to-r ${data.gradient} p-6 sm:p-8 text-white">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/25 backdrop-blur-xs text-xs font-semibold">
+                🎉 ผลลัพธ์ Personal Color ของคุณ${displayName}
+              </span>
+              ${displayAge ? `<span class="inline-block px-3 py-1 rounded-full bg-black/25 text-xs font-semibold">อายุ ${displayAge} ปี • ${genInfo.code}</span>` : ''}
+            </div>
+            <h3 class="font-brand text-3xl sm:text-4xl font-extrabold tracking-tight">${data.name}</h3>
+            <p class="text-sm sm:text-base text-white/95 font-medium mt-1">${data.undertone}</p>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <p class="text-stone-700 text-sm sm:text-base leading-relaxed bg-stone-50 p-4 rounded-2xl border border-stone-200/70">
+              ${data.summary}
+            </p>
+
+            <!-- Generation Styling Recommendation -->
+            ${genSectionHtml}
+
+            <!-- Best Colors -->
+            <div>
+              <h4 class="font-bold text-brand-navy text-base mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-swatchbook text-brand-terracotta"></i>
+                พาเลตต์สีที่ใส่แล้วหน้าผ่อง มีออร่า (คลิกเพื่อคัดลอกรหัสสี)
+              </h4>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                ${bestSwatchesHtml}
+              </div>
+            </div>
+
+            <!-- Avoid & Jewelry -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl border border-stone-200">
+                <h4 class="font-bold text-rose-700 text-sm mb-2.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-xmark"></i> สีที่ควรเลี่ยง (อาจทำให้หน้าดูหมอง)
+                </h4>
+                <div class="flex flex-wrap gap-2">
+                  ${avoidSwatchesHtml}
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl border border-stone-200 bg-amber-50/40">
+                <h4 class="font-bold text-amber-800 text-sm mb-2 flex items-center gap-1.5">
+                  <i class="fa-solid fa-gem"></i> เครื่องประดับเสริมออร่า
+                </h4>
+                <p class="text-xs sm:text-sm text-stone-700">${data.jewelry}</p>
+              </div>
+            </div>
+
+            <!-- Brand Outfit Sets -->
+            <div>
+              <h4 class="font-bold text-brand-navy text-base mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-bag-shopping text-brand-teal"></i>
+                ไอเดียแบรนด์จัดเซ็ตเสื้อผ้าสำหรับชาว ${data.shortName}
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${brandSetsHtml}
+              </div>
+            </div>
+
+            <!-- External Links: Shopee / TikTok / Pinterest -->
+            <div class="pt-4 border-t border-stone-100">
+              <h4 class="font-bold text-brand-navy text-sm mb-3">ช้อปปิ้ง & หาเรฟแต่งตัวโทน ${data.shortName} ต่อได้เลย:</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <a href="${shopeeUrl}" target="_blank" rel="noopener" class="py-3 px-4 rounded-2xl bg-[#EE4D2D] hover:bg-[#d93f20] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                  <i class="fa-solid fa-cart-shopping"></i>
+                  <span>ค้นหาชุดใน Shopee</span>
+                </a>
+                <a href="${tiktokUrl}" target="_blank" rel="noopener" class="py-3 px-4 rounded-2xl bg-neutral-900 hover:bg-black text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                  <i class="fa-brands fa-tiktok"></i>
+                  <span>ดูไอเดียแต่งตัวใน TikTok</span>
+                </a>
+                <a href="${pinUrl}" target="_blank" rel="noopener" class="py-3 px-4 rounded-2xl bg-[#E60023] hover:bg-[#c9001e] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                  <i class="fa-brands fa-pinterest"></i>
+                  <span>ดูเรฟลุคใน Pinterest</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Next Step Shortcuts -->
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="switchTab('makeup')" class="px-4 py-2 rounded-xl bg-pink-50 text-pink-700 border border-pink-200 text-xs font-semibold hover:bg-pink-100 transition">
+                💄 ดูวิธีแต่งหน้าโทน ${data.shortName} →
+              </button>
+              <button onclick="switchTab('travel')" class="px-4 py-2 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold hover:bg-sky-100 transition">
+                ✈️ จัดชุดเที่ยวตามอากาศโทน ${data.shortName} →
+              </button>
+              <button onclick="switchTab('history')" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 border border-stone-200 text-xs font-semibold hover:bg-stone-200 transition">
+                📋 ดูข้อมูลที่บันทึกไว้ทั้งหมด (${historyList.length}) →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-form').reset();
+      updateQuizGenPreview('');
+      document.getElementById('quiz-result').classList.add('hidden');
+      showToast('รีเซ็ตแบบทดสอบเรียบร้อย สามารถกรอกชื่อ-อายุเพื่อเริ่มทำใหม่ได้เลย', 'warning');
+    }
+
+    function copyHex(hex, name) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = hex;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(tempInput);
+      showToast(`คัดลอกรหัสสี ${name} (${hex}) แล้ว!`);
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. AI ANALYZER & OUTFIT STYLIST
+    // ------------------------------------------------------------------------
+    function handleAiPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const preview = document.getElementById('ai-photo-preview');
+        const box = document.getElementById('ai-photo-preview-box');
+        preview.src = e.target.result;
+        preview.classList.remove('hidden');
+        box.classList.add('hidden');
+        showToast('อัปโหลดรูปภาพสำเร็จ พร้อมให้ AI วิเคราะห์แล้ว!', 'ai');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function runAiStylist() {
+      const outputBox = document.getElementById('ai-output-box');
+      const toneSelect = document.getElementById('ai-tone-select').value;
+      const occasion = document.getElementById('ai-occasion-select').value;
+      const style = document.querySelector('input[name="ai-style"]:checked').value;
+      const aiName = document.getElementById('ai-user-name').value.trim() || (currentUser && currentUser.name) || 'ผู้เยี่ยมชม';
+      const aiAgeVal = parseInt(document.getElementById('ai-user-age').value, 10) || (currentUser && currentUser.age) || 24;
+      const genInfo = getGenerationByAge(aiAgeVal);
+
+      // Loading animation
+      outputBox.innerHTML = `
+        <div class="text-center py-12 space-y-3">
+          <div class="w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mx-auto"></div>
+          <p class="font-semibold text-purple-800 text-sm">AI กำลังวิเคราะห์อันเดอร์โทนสีและช่วงวัย (${genInfo.code}) ให้คุณ${aiName}...</p>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const seasons = ['spring', 'summer', 'autumn', 'winter'];
+        const chosenTone = toneSelect === 'auto'
+          ? (currentTone || seasons[Math.floor(Math.random() * seasons.length)])
+          : toneSelect;
+
+        const data = SEASON_DATA[chosenTone];
+        setCurrentTone(chosenTone, `AI จัดชุด (${occasion})`, { name: aiName, age: aiAgeVal });
+        syncUserInputs();
+
+        const outfitsMap = {
+          cafe: {
+            title: 'ลุคไปคาเฟ่ ถ่ายรูปขึ้นกล้องแสงธรรมชาติ',
+            top: `เสื้อครอปหรือเสื้อเชิ้ตผ้าโปร่งโทน ${data.bestColors[0].name} (${data.bestColors[0].hex})`,
+            bottom: `กางเกงยีนส์ทรงกระบอกหรือกระโปรงยาวโทน ${data.bestColors[3].name}`,
+            shoes: 'รองเท้าแมรี่เจน / สนีกเกอร์สีขาวสะอาดตา',
+            acc: `เครื่องประดับ${data.jewelry.split(',')[0]} + แว่นกันแดดกรอบเข้ากับรูปหน้า`
+          },
+          work: {
+            title: 'ลุคทำงาน Smart Casual ดูโปรและมีออร่า',
+            top: `เบลเซอร์ทรงสวยสี ${data.bestColors[5].name} คลุมทับเสื้อตัวในสี ${data.bestColors[3].name}`,
+            bottom: `กางเกงสแล็คเอวสูงทรงตรงสี ${data.bestColors[4].name}`,
+            shoes: 'รองเท้าโลฟเฟอร์หรือคัทชูหัวแหลม',
+            acc: 'นาฬิกาสายหนัง/โลหะตามโทนสีผิว + กระเป๋า Tote ใบโปรด'
+          },
+          date: {
+            title: 'ลุคออกเดท / ดินเนอร์ ละมุนน่าประทับใจ',
+            top: `เดรสปาดไหล่หรือเสื้อป้ายหน้าโทน ${data.bestColors[1].name} (${data.bestColors[1].hex})`,
+            bottom: 'แมตช์คู่กับกระโปรงซาตินพลิ้วๆ หรือเดรสเข้ารูปช่วงเอว',
+            shoes: 'รองเท้าส้นสูงสายรัดข้อเท้า',
+            acc: `ต่างหูมุกหรือ${data.jewelry.split(',')[0]} + น้ำหอมกลิ่นฟลอรัล/วู้ดดี้`
+          },
+          wedding: {
+            title: 'ลุคไปงานแต่งงาน หรูหราให้เกียรติเจ้าภาพ',
+            top: `ชุดเดรสยาวผ้าชีฟองหรือผ้าไหมโทน ${data.bestColors[2].name}`,
+            bottom: 'เน้นดีเทลจับจีบช่วงไหล่หรือเอวเพื่อพรางหุ่น',
+            shoes: 'รองเท้าส้นสูงสีเมทัลลิกหรือสีนู้ดเข้ากับสีชุด',
+            acc: 'กระเป๋าคลัตช์ใบเล็ก + ต่างหูระย้า'
+          },
+          campus: {
+            title: 'ลุคไปเรียน / เดินห้าง คล่องตัวแต่ดูดี',
+            top: `เสื้อโปโลไหมพรมหรือเสื้อยืดพอดีตัวสี ${data.bestColors[0].name}`,
+            bottom: 'กางเกงคาร์โก้หรือกางเกงยีนส์ขากระบอก',
+            shoes: 'รองเท้าผ้าใบคู่เก่ง',
+            acc: 'กระเป๋าสะพายไหล่ใบใหญ่ + กิ๊บหนีบผมโทนสีเดียวกัน'
+          }
+        };
+
+        const styleLabels = {
+          minimal: 'มินิมอล เกาหลี',
+          oldmoney: 'เรียบหรู ดูแพง (Old Money)',
+          sweet: 'หวานละมุน ลูกคุณ',
+          street: 'เท่ สมาร์ท คล่องตัว'
+        };
+
+        const plan = outfitsMap[occasion];
+        const shopeeLink = `https://shopee.co.th/search?keyword=${encodeURIComponent(plan.top)}`;
+
+        outputBox.innerHTML = `
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-xs space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+              <div>
+                <span class="text-[11px] font-bold text-purple-600 uppercase">AI Style Recommendation • คุณ${aiName} (${aiAgeVal} ปี / ${genInfo.code})</span>
+                <h3 class="font-bold text-lg text-brand-navy">${plan.title}</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold border ${data.badgeBg}">
+                ${data.shortName} • ${styleLabels[style]}
+              </span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-purple-50/70 border border-purple-100 text-xs text-purple-950">
+              <strong>💡 ทริคแต่งตัวสำหรับชาว ${genInfo.code}:</strong> ${genInfo.outfitAdvice}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+                <p class="font-bold text-brand-teal mb-1"><i class="fa-solid fa-shirt mr-1.5"></i>ท่อนบน (Top)</p>
+                <p class="text-stone-700">${plan.top}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+                <p class="font-bold text-brand-teal mb-1"><i class="fa-solid fa-socks mr-1.5"></i>ท่อนล่าง (Bottom)</p>
+                <p class="text-stone-700">${plan.bottom}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+                <p class="font-bold text-brand-teal mb-1"><i class="fa-solid fa-shoe-prints mr-1.5"></i>รองเท้า (Shoes)</p>
+                <p class="text-stone-700">${plan.shoes}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+                <p class="font-bold text-brand-teal mb-1"><i class="fa-solid fa-gem mr-1.5"></i>ไอเทมเสริม (Accessories)</p>
+                <p class="text-stone-700">${plan.acc}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs text-stone-500">คู่สีแนะนำ:</span>
+                ${data.bestColors.slice(0, 4).map(c => `<span class="w-6 h-6 rounded-full border border-black/10" title="${c.name}" style="background:${c.hex}"></span>`).join('')}
+              </div>
+              <a href="${shopeeLink}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-[#EE4D2D] text-white text-xs font-semibold hover:opacity-90 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-cart-shopping"></i> หาเสื้อผ้าลุคนี้ใน Shopee
+              </a>
+            </div>
+          </div>
+        `;
+      }, 650);
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. MAKEUP BY TONE RENDERER (สไตล์แต่งหน้าแยกโทน)
+    // ------------------------------------------------------------------------
+    function renderMakeup(seasonKey) {
+      const data = SEASON_DATA[seasonKey] || SEASON_DATA.spring;
+      const container = document.getElementById('makeup-content');
+      if (!container) return;
+
+      document.querySelectorAll('.makeup-tab-btn').forEach(btn => {
+        if (btn.dataset.makeup === seasonKey) {
+          btn.classList.add('bg-brand-teal', 'text-white', 'border-brand-teal', 'shadow-xs');
+          btn.classList.remove('bg-stone-50', 'text-stone-700', 'border-stone-200');
+        } else {
+          btn.classList.remove('bg-brand-teal', 'text-white', 'border-brand-teal', 'shadow-xs');
+          btn.classList.add('bg-stone-50', 'text-stone-700', 'border-stone-200');
+        }
+      });
+
+      const m = data.makeup;
+      const shopeeMakeupUrl = `https://shopee.co.th/search?keyword=${encodeURIComponent('เครื่องสำอาง ' + data.shortName)}`;
+
+      container.innerHTML = `
+        <div class="rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="bg-gradient-to-r ${data.gradient} p-5 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-brand text-2xl font-bold">เมคอัพสำหรับชาว ${data.name}</h3>
+              <p class="text-xs text-white/90 mt-0.5">${data.undertone}</p>
+            </div>
+            <a href="${shopeeMakeupUrl}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-xs text-xs font-semibold transition">
+              🛍️ ช้อปเมคอัพโทนนี้
+            </a>
+          </div>
+          <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4 bg-stone-50/50">
+            <div class="p-4 rounded-2xl bg-white border border-stone-200/80">
+              <p class="font-bold text-sm text-brand-teal mb-1.5"><i class="fa-solid fa-droplet text-amber-500 mr-1.5"></i>1. งานผิว & รองพื้น (Base & Foundation)</p>
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${m.base}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-stone-200/80">
+              <p class="font-bold text-sm text-brand-teal mb-1.5"><i class="fa-solid fa-eye text-purple-500 mr-1.5"></i>2. ดวงตา & อายแชโดว์ (Eyes)</p>
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${m.eyes}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-stone-200/80">
+              <p class="font-bold text-sm text-brand-teal mb-1.5"><i class="fa-solid fa-heart text-pink-500 mr-1.5"></i>3. ปัดแก้ม (Blush On)</p>
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${m.blush}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-stone-200/80">
+              <p class="font-bold text-sm text-brand-teal mb-1.5"><i class="fa-solid fa-kiss-wink-heart text-rose-500 mr-1.5"></i>4. สีลิปสติก (Lip Color)</p>
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${m.lip}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ------------------------------------------------------------------------
+    // 8. TRAVEL & WEATHER OUTFITS RENDERER (ที่เที่ยว & ชุดตามอากาศ)
+    // ------------------------------------------------------------------------
+    function renderTravelOutfits() {
+      const toneEl = document.getElementById('travel-tone');
+      const weatherEl = document.getElementById('travel-weather');
+      const placeEl = document.getElementById('travel-place');
+      const resultEl = document.getElementById('travel-result');
+      if (!toneEl || !weatherEl || !placeEl || !resultEl) return;
+
+      const data = SEASON_DATA[toneEl.value] || SEASON_DATA.spring;
+      const weather = weatherEl.value;
+      const place = placeEl.value;
+
+      const weatherAdvice = {
+        hot: {
+          title: 'อากาศร้อน / แดดจ้า (28-36°C)',
+          items: `เสื้อแขนกุดหรือเสื้อเชิ้ตผ้าลินินโปร่งสี ${data.bestColors[0].name} จับคู่กับกางเกงขาสั้นหรือกระโปรงพลิ้วสี ${data.bestColors[3].name}`,
+          tip: 'เลือกผ้าฝ้าย ผ้าลินิน หรือเรยอนที่ระบายอากาศได้ดี พร้อมแว่นกันแดดและหมวกสาน'
+        },
+        mild: {
+          title: 'อากาศเย็นสบาย (16-24°C)',
+          items: `เสื้อไหมพรมบางหรือคาร์ดิแกนสี ${data.bestColors[1].name} สวมทับเสื้อยืดสี ${data.bestColors[3].name} คู่กับกางเกงยีนส์ทรงสวย`,
+          tip: 'แต่งแบบเลเยอร์ 2 ชั้น ถอดคลุมง่ายเวลาอากาศเปลี่ยนช่วงเช้า-เย็น'
+        },
+        cold: {
+          title: 'อากาศหนาว / ต่างประเทศ (0-14°C)',
+          items: `เสื้อโค้ทหรือแจ็กเก็ตบุนวมสี ${data.bestColors[5].name} ใส่ทับเสื้อคอเต่าฮีทเทคสี ${data.bestColors[3].name} และผ้าพันคอสี ${data.bestColors[2].name}`,
+          tip: 'ใช้สีเด่นในพาเลตต์เป็นผ้าพันคอหรือหมวกไหมพรมใกล้ใบหน้า จะช่วยให้ถ่ายรูปท่ามกลางอากาศหนาวแล้วหน้าดูผ่องมาก'
+        },
+        rainy: {
+          title: 'หน้าฝน / อากาศชื้นแฉะ',
+          items: `เสื้อเชิ้ตแห้งไวสี ${data.bestColors[4].name} คู่กับกางเกงขาเต่อหรือกระโปรงความยาวเหนือเข่าและรองเท้ากันน้ำ`,
+          tip: 'หลีกเลี่ยงกางเกงขายาวลากพื้น และพกร่มใสหรือร่มสีเข้าชุดกับโทนสีผิว'
+        }
+      };
+
+      const placeSpots = {
+        beach: 'แนะนำที่เที่ยว: หัวหิน, เกาะล้าน, ภูเก็ต, กระบี่ หรือคาเฟ่ริมทะเล',
+        mountain: 'แนะนำที่เที่ยว: เชียงใหม่ (ม่อนแจ่ม/แม่กำปอง), เขาใหญ่, น่าน หรือภูทับเบิก',
+        city: 'แนะนำที่เที่ยว: กรุงเทพฯ (ทรงวาด/อารีย์), โตเกียว, โซล หรือสิงคโปร์'
+      };
+
+      const w = weatherAdvice[weather];
+      const shopUrl = `https://shopee.co.th/search?keyword=${encodeURIComponent(w.items)}`;
+
+      resultEl.innerHTML = `
+        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-sky-50/80 to-brand-cream border border-sky-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-sky-700">${placeSpots[place]}</span>
+              <h3 class="font-bold text-lg text-brand-navy mt-0.5">${w.title} • โทน ${data.shortName}</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${data.badgeBg}">${data.shortName}</span>
+          </div>
+          <p class="text-sm text-stone-700 bg-white p-4 rounded-xl border border-stone-200/70 leading-relaxed">
+            <strong>👗 เซ็ตชุดแนะนำ:</strong> ${w.items}
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-stone-600"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ${w.tip}</p>
+            <a href="${shopUrl}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-brand-teal text-white text-xs font-semibold hover:bg-brand-navy transition">
+              ค้นหาชุดเที่ยวเซ็ตนี้ →
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    // ------------------------------------------------------------------------
+    // 9. GOOGLE MAPS STORE LOCATOR (ร้านเสื้อผ้าใกล้ฉัน)
+    // ------------------------------------------------------------------------
+    function searchMaps(customQuery = null) {
+      const input = document.getElementById('maps-search-input');
+      const iframe = document.getElementById('maps-iframe');
+      const status = document.getElementById('maps-status');
+      const query = customQuery || (input && input.value.trim()) || 'ร้านเสื้อผ้าแฟชั่น ใกล้ฉัน';
+      if (input && customQuery) input.value = customQuery;
+      if (iframe) {
+        iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+      }
+      if (status) {
+        status.textContent = `กำลังแสดงผลการค้นหา: ${query}`;
+      }
+    }
+
+    function useMyLocationMaps() {
+      const status = document.getElementById('maps-status');
+      if (!navigator.geolocation) {
+        showToast('เบราว์เซอร์ของคุณไม่รองรับการดึงพิกัด GPS', 'warning');
+        return;
+      }
+      if (status) status.textContent = 'กำลังดึงพิกัดตำแหน่งปัจจุบันของคุณ...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const iframe = document.getElementById('maps-iframe');
+          if (iframe) {
+            iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent('ร้านเสื้อผ้า')}&ll=${latitude},${longitude}&z=15&output=embed`;
+          }
+          if (status) status.textContent = `แสดงร้านเสื้อผ้าใกล้พิกัด GPS ของคุณ (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
+          showToast('อัปเดตแผนที่ตามตำแหน่งปัจจุบันแล้ว!');
+        },
+        () => {
+          if (status) status.textContent = 'ไม่สามารถเข้าถึงพิกัด GPS ได้ แสดงผลการค้นหาทั่วไปแทน';
+          showToast('กรุณาอนุญาตการเข้าถึงตำแหน่ง หรือพิมพ์ชื่อย่านที่ต้องการค้นหา', 'warning');
+        }
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // 10. 4 SEASONS PALETTE LIBRARY (คลังพาเลตต์สี 4 ฤดู)
+    // ------------------------------------------------------------------------
+    function renderPaletteGrid() {
+      const grid = document.getElementById('palette-library-grid');
+      if (!grid) return;
+
+      grid.innerHTML = Object.keys(SEASON_DATA).map(key => {
+        const s = SEASON_DATA[key];
+        const swatches = s.bestColors.map(c => `
+          <button type="button" onclick="copyHex('${c.hex}', '${c.name}')" class="group flex flex-col items-center p-2 rounded-xl bg-stone-50 border border-stone-200/80 hover:border-brand-teal transition">
+            <span class="w-9 h-9 rounded-full border border-black/10 shadow-inner group-hover:scale-110 transition" style="background-color: ${c.hex};"></span>
+            <span class="text-[11px] font-semibold text-brand-navy mt-1 text-center leading-tight">${c.name}</span>
+            <span class="text-[9px] text-stone-400">${c.hex}</span>
+          </button>
+        `).join('');
+
+        return `
+          <div class="rounded-2xl border border-stone-200 overflow-hidden bg-white flex flex-col justify-between shadow-2xs">
+            <div>
+              <div class="bg-gradient-to-r ${s.gradient} p-4 text-white">
+                <h3 class="font-brand text-xl font-bold">${s.name}</h3>
+                <p class="text-[11px] text-white/90 mt-0.5">${s.undertone}</p>
+              </div>
+              <div class="p-4 space-y-3">
+                <p class="text-xs text-stone-600 leading-relaxed">${s.summary}</p>
+                <div class="grid grid-cols-3 gap-2">
+                  ${swatches}
+                </div>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              <button onclick="renderMakeup('${key}'); switchTab('makeup')" class="w-full py-2 rounded-xl bg-stone-100 hover:bg-brand-teal hover:text-white text-brand-navy text-xs font-semibold transition">
+                ดูวิธีแต่งหน้า & จัดชุดโทน ${s.shortName}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ------------------------------------------------------------------------
+    // 11. HISTORY MANAGER (จัดเก็บข้อมูลผู้ทำแต่ละครั้ง + ค้นหา + ส่งออก CSV)
+    // ------------------------------------------------------------------------
+    function renderHistory() {
+      const container = document.getElementById('history-list');
+      const statsContainer = document.getElementById('history-stats');
+      const searchVal = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+      const filterSeason = document.getElementById('history-filter-season')?.value || 'all';
+      const filterGen = document.getElementById('history-filter-gen')?.value || 'all';
+
+      // Render Summary Stats
+      if (statsContainer) {
+        const totalCount = historyList.length;
+        const seasonCounts = {};
+        const genCounts = {};
+        historyList.forEach(item => {
+          seasonCounts[item.season] = (seasonCounts[item.season] || 0) + 1;
+          if (item.gen && item.gen !== 'ไม่ระบุวัย') {
+            genCounts[item.gen] = (genCounts[item.gen] || 0) + 1;
+          }
+        });
+        const topSeasonKey = Object.keys(seasonCounts).sort((a, b) => seasonCounts[b] - seasonCounts[a])[0];
+        const topGenKey = Object.keys(genCounts).sort((a, b) => genCounts[b] - genCounts[a])[0];
+
+        statsContainer.innerHTML = `
+          <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80">
+            <p class="text-xs text-stone-500">จำนวนการทำทั้งหมด</p>
+            <p class="text-2xl font-extrabold text-brand-teal mt-0.5">${totalCount} <span class="text-xs font-medium text-stone-500">ครั้ง</span></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+            <p class="text-xs text-stone-500">โทนสีที่พบบ่อยที่สุด</p>
+            <p class="text-lg font-bold text-amber-800 mt-1">${topSeasonKey && SEASON_DATA[topSeasonKey] ? SEASON_DATA[topSeasonKey].shortName : '-'}</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/80">
+            <p class="text-xs text-stone-500">ช่วงวัย (Gen) ที่เข้าใช้งานมากสุด</p>
+            <p class="text-lg font-bold text-purple-800 mt-1">${topGenKey || '-'}</p>
+          </div>
+        `;
+      }
+
+      if (!historyList.length) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-stone-50 rounded-2xl border border-stone-200/70">
+            <i class="fa-solid fa-users-rectangle text-3xl text-stone-300 mb-2"></i>
+            <p class="text-sm font-medium text-stone-500">ยังไม่มีข้อมูลผู้ทำแบบทดสอบในขณะนี้</p>
+            <button onclick="switchTab('quiz')" class="mt-3 px-4 py-2 rounded-xl bg-brand-teal text-white text-xs font-semibold">
+              ไปกรอกชื่อ-อายุ และทำแบบทดสอบเลย
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = historyList.filter(item => {
+        const matchName = !searchVal ||
+          (item.name && item.name.toLowerCase().includes(searchVal)) ||
+          (item.gen && item.gen.toLowerCase().includes(searchVal));
+        const matchSeason = filterSeason === 'all' || item.season === filterSeason;
+        const matchGen = filterGen === 'all' || item.gen === filterGen;
+        return matchName && matchSeason && matchGen;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-stone-50 rounded-2xl border border-stone-200/70">
+            <p class="text-sm text-stone-500">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item, idx) => {
+        const s = SEASON_DATA[item.season] || SEASON_DATA.spring;
+        const genObj = item.age ? getGenerationByAge(item.age) : null;
+        const recordNumber = historyList.length - historyList.indexOf(item);
+        return `
+          <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50/70 hover:bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+              <div class="w-8 h-8 rounded-xl bg-brand-teal/10 text-brand-teal font-bold text-xs flex items-center justify-center shrink-0">
+                #${recordNumber}
+              </div>
+              <div class="flex -space-x-1.5 shrink-0">
+                ${s.bestColors.slice(0, 3).map(c => `<span class="w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:${c.hex}"></span>`).join('')}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="font-bold text-sm text-brand-navy">คุณ${item.name || 'ผู้เยี่ยมชม'}</p>
+                  ${item.age ? `<span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold ${genObj.badgeClass}">อายุ ${item.age} ปี • ${item.gen}</span>` : ''}
+                  <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold ${s.badgeBg}">${s.shortName}</span>
+                </div>
+                <p class="text-xs text-stone-500 mt-0.5">ผลลัพธ์: ${s.name} • ที่มา: ${item.source} • ${item.date}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button onclick="applyHistoryRecord(${item.id})" class="px-3 py-1.5 rounded-xl bg-brand-teal text-white text-xs font-medium hover:bg-brand-navy transition">
+                ดูผลลัพธ์ & คำแนะนำ
+              </button>
+              <button onclick="deleteHistoryItem(${item.id})" class="p-2 rounded-xl bg-white border border-stone-200 text-stone-400 hover:text-rose-600 transition" aria-label="ลบรายการ">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyHistoryRecord(recordId) {
+      const record = historyList.find(r => r.id === recordId);
+      if (!record) return;
+      currentTone = record.season;
+      localStorage.setItem('pco_current_tone', record.season);
+      if (record.name || record.age) {
+        currentUser = { name: record.name, age: record.age };
+        localStorage.setItem('pco_current_user', JSON.stringify(currentUser));
+        syncUserInputs();
+      }
+      updateSidebarToneUI();
+      switchTab('quiz');
+      renderQuizResult(record.season, record);
+    }
+
+    function exportHistoryCSV() {
+      if (!historyList.length) {
+        showToast('ยังไม่มีข้อมูลสำหรับดาวน์โหลด', 'warning');
+        return;
+      }
+      const headers = ['ลำดับ', 'ชื่อผู้ทำ', 'อายุ (ปี)', 'ช่วงวัย (Gen)', 'โทนสี Personal Color', 'ที่มา', 'วันเวลาที่ทำ'];
+      const rows = historyList.map((item, idx) => [
+        historyList.length - idx,
+        `"${(item.name || 'ผู้เยี่ยมชม').replace(/"/g, '""')}"`,
+        item.age || '-',
+        `"${item.gen || '-'}"`,
+        `"${SEASON_DATA[item.season]?.name || item.season}"`,
+        `"${item.source}"`,
+        `"${item.date}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Personal_Color_Records_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ข้อมูลผู้ทำแบบทดสอบ (CSV) เรียบร้อย!');
+    }
+
+    function deleteHistoryItem(id) {
+      historyList = historyList.filter(item => item.id !== id);
+      localStorage.setItem('pco_history', JSON.stringify(historyList));
+      updateSidebarToneUI();
+      renderHistory();
+      showToast('ลบรายการข้อมูลแล้ว', 'warning');
+    }
+
+    function clearAllHistory() {
+      historyList = [];
+      localStorage.removeItem('pco_history');
+      updateSidebarToneUI();
+      renderHistory();
+      showToast('ล้างข้อมูลผู้ทำทั้งหมดเรียบร้อย', 'warning');
+    }
+
+    // ------------------------------------------------------------------------
+    // 12. COMMENTS & RATING SYSTEM
+    // ------------------------------------------------------------------------
+    function setRating(rating) {
+      selectedRating = rating;
+      const buttons = document.querySelectorAll('#star-rating .star-btn');
+      buttons.forEach((btn, index) => {
+        if (index < rating) {
+          btn.classList.add('text-amber-400');
+          btn.classList.remove('text-stone-300');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-stone-300');
+        }
+      });
+    }
+
+    function submitComment() {
+      const nameInput = document.getElementById('comment-name');
+      const textInput = document.getElementById('comment-text');
+      const name = nameInput.value.trim() || 'ผู้เยี่ยมชมเว็บไซต์';
+      const text = textInput.value.trim();
+
+      if (!text) {
+        showToast('กรุณาพิมพ์ข้อความแสดงความคิดเห็นก่อนส่งนะครับ', 'warning');
+        return;
+      }
+
+      commentsList.unshift({
+        name: name,
+        rating: selectedRating,
+        text: text,
+        date: 'เมื่อสักครู่'
+      });
+
+      localStorage.setItem('pco_comments', JSON.stringify(commentsList));
+      nameInput.value = '';
+      textInput.value = '';
+      updateCommentsUI();
+      showToast('ขอบคุณสำหรับความคิดเห็นและคะแนนรีวิวครับ!');
+    }
+
+    function updateCommentsUI() {
+      document.getElementById('comment-count-badge').textContent = commentsList.length;
+      const modalList = document.getElementById('comments-modal-list');
+      modalList.innerHTML = commentsList.map(c => `
+        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-brand-navy">${c.name}</span>
+            <span class="text-[10px] text-stone-400">${c.date}</span>
+          </div>
+          <div class="text-amber-400 text-xs">
+            ${'★'.repeat(c.rating)}${'☆'.repeat(5 - c.rating)}
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function openCommentsModal() {
+      updateCommentsUI();
+      const modal = document.getElementById('comments-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCommentsModal() {
+      const modal = document.getElementById('comments-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
